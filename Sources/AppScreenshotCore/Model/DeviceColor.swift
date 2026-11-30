@@ -23,6 +23,8 @@ public enum DeviceColor: String, CaseIterable, Sendable {
     case mistBlue = "Mist Blue"
     case cosmicOrange = "Cosmic Orange"
     case deepBlue = "Deep Blue"
+    case burgundy = "Burgundy"
+    case glacier = "Glacier"
     case blackTitanium = "Black Titanium"
     case whiteTitanium = "White Titanium"
     case naturalTitanium = "Natural Titanium"

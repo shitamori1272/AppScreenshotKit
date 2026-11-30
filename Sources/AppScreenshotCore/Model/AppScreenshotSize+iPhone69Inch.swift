@@ -36,6 +36,8 @@ extension AppScreenshotSize {
         let color: DeviceColor
         let model: DeviceModel
 
+        public typealias IPhone18ProMaxColor = IPhone63InchModel.IPhone18ProColor
+
         /// Color options for iPhone 17 Pro Max.
         public enum IPhone17ProMaxColor {
             case cosmicOrange
@@ -112,6 +114,14 @@ extension AppScreenshotSize {
                 case .w2868h1320: CGSize(width: 2868, height: 1320)
                 }
             }
+        }
+
+        /// Returns a configuration for iPhone 18 Pro Max.
+        public static func iPhone18ProMax(
+            color: IPhone18ProMaxColor = .black,
+            orientation: DeviceOrientation = .portrait
+        ) -> IPhone69InchModel {
+            Self.init(orientation: orientation, color: color.deviceColor, model: .iPhone18ProMax)
         }
 
         /// Returns a configuration for iPhone 17 Pro Max.
@@ -324,6 +334,14 @@ extension AppScreenshotSize.IPhone69InchModel.AppScreenshotSizeOption: CaseItera
 
 extension AppScreenshotSize {
 
+    static var iPhone18ProMaxAll: [AppScreenshotSize] {
+        allCases(
+            of: .iPhone18ProMax,
+            color: IPhone69InchModel.IPhone18ProMaxColor.self,
+            size: IPhone69InchModel.AppScreenshotSizeOption.self
+        )
+    }
+
     static var iPhone17ProMaxAll: [AppScreenshotSize] {
         allCases(
             of: .iPhone17ProMax,
@@ -376,7 +394,7 @@ extension AppScreenshotSize {
         )
     }
     static var iPhone69InchAll: [AppScreenshotSize] {
-        iPhone17ProMaxAll + iPhoneAirAll + iPhone16ProMaxAll + iPhone16PlusAll
+        iPhone18ProMaxAll + iPhone17ProMaxAll + iPhoneAirAll + iPhone16ProMaxAll + iPhone16PlusAll
             + iPhone15ProMaxAll + iPhone15PlusAll + iPhone14ProMaxAll
     }
 }

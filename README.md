@@ -120,6 +120,21 @@ Run the test target on an iOS simulator.
 - Create multi-tile walkthroughs.
 - Export to files or attach to XCTest results.
 
+For iPhone 18 Pro and Pro Max, choose from `.black`, `.silver`, `.glacier`, and `.burgundy`.
+This configuration exports a portrait Pro screenshot and a landscape Pro Max screenshot.
+
+```swift
+@AppScreenshot(
+    .iPhone63Inch(model: .iPhone18Pro(color: .burgundy)),
+    .iPhone69Inch(model: .iPhone18ProMax(color: .glacier, orientation: .landscape), size: .w2868h1320)
+)
+struct ProductScreenshot: View {
+    var body: some View { DeviceView { DemoAppView() } }
+}
+```
+
+Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
+
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):
 
 ```swift

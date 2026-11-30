@@ -29,18 +29,19 @@ struct VirtualBezelView<Content: View>: View {
                     .frame(width: model.screenSize.width, height: model.screenSize.height)
                     .overlay {
                         if let dynamicIsland = model.dynamicIdsand {
-                            VStack {
-                                RoundedRectangle(
-                                    cornerRadius: dynamicIsland.radius
-                                )
-                                .foregroundStyle(.black)
+                            let portrait = model.orientation == .portrait
+                            let size = dynamicIsland.size
+                            let centerInset = dynamicIsland.topPadding + size.height / 2
+                            RoundedRectangle(cornerRadius: dynamicIsland.radius)
+                                .fill(.black)
                                 .frame(
-                                    width: dynamicIsland.size.width,
-                                    height: dynamicIsland.size.height
+                                    width: portrait ? size.width : size.height,
+                                    height: portrait ? size.height : size.width
                                 )
-                                .padding(.top, dynamicIsland.topPadding)
-                                Spacer()
-                            }
+                                .position(
+                                    x: portrait ? model.screenSize.width / 2 : centerInset,
+                                    y: portrait ? centerInset : model.screenSize.height / 2
+                                )
                         }
                     }
 
