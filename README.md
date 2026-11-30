@@ -133,6 +133,19 @@ struct ProductScreenshot: View {
 }
 ```
 
+For iPhone Duo, choose the outer display (1398 × 2034 pixels) or inner display (2007 × 2853 pixels).
+Landscape swaps the width and height. Both displays support `.nightSky` and `.starWhite`.
+
+```swift
+@AppScreenshot(
+    .iPhoneDuoOuter(),
+    .iPhoneDuoInner(color: .starWhite, orientation: .landscape)
+)
+struct DuoScreenshot: View {
+    var body: some View { DeviceView { DemoAppView() } }
+}
+```
+
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):

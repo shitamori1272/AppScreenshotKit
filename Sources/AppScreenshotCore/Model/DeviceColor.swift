@@ -8,6 +8,8 @@
 // Device colors
 public enum DeviceColor: String, CaseIterable, Sendable {
     // iPhone colors
+    case nightSky = "Night Sky"
+    case starWhite = "Star White"
     case black = "Black"
     case white = "White"
     case blue = "Blue"

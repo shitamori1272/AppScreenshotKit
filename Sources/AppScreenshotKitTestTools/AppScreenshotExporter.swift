@@ -45,6 +45,14 @@ public class AppScreenshotExporter {
 
         for output in outputs {
             let environment = output.environment
+            let device = environment.device
+            var screenshotName = String(describing: Content.self)
+            if device.model == .iPhoneDuoOuter || device.model == .iPhoneDuoInner {
+                screenshotName += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
+            }
+            if environment.tileCount > 1 {
+                screenshotName += "-\(output.count)"
+            }
 
             switch option.option {
             case .file(let parent, let fileNameRule, _):
@@ -52,16 +60,11 @@ public class AppScreenshotExporter {
                 if let fileNameRule {
                     fileName = fileNameRule(environment)
                 } else {
-                    var defaultFileName = [
+                    fileName = [
                         environment.locale.identifier,
-                        "\(environment.device.model.category.rawValue)_\(environment.device.model.displayInch)_inch",
-                        String(describing: Content.self),
+                        "\(device.model.category.rawValue)_\(device.model.displayInch)_inch",
+                        screenshotName,
                     ].joined(separator: "/")
-
-                    if environment.tileCount > 1 {
-                        defaultFileName += "-\(output.count)"
-                    }
-                    fileName = defaultFileName
                 }
                 let fileURL = parent.appendingPathComponent(
                     fileName + "." + output.imageFormat.fileExtension
@@ -77,12 +80,7 @@ public class AppScreenshotExporter {
                     if let fileNameRule {
                         fileName = fileNameRule(environment)
                     } else {
-                        var defaultFileName =
-                            "\(environment.locale.identifier)-\(environment.device.model.rawValue)-\(String(describing: Content.self))"
-                        if environment.tileCount > 1 {
-                            defaultFileName += "-\(output.count)"
-                        }
-                        fileName = defaultFileName
+                        fileName = "\(environment.locale.identifier)-\(device.model.rawValue)-\(screenshotName)"
                     }
                     let attachment = XCTAttachment(
                         uniformTypeIdentifier: output.imageFormat.uniformTypeIdentifier,

@@ -12,6 +12,7 @@ struct AppScreenshotKitCLI {
             let additionalDMGURLs = [
                 URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg")!,
                 URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg")!,
+                URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-Duo.dmg")!,
             ]
             let outputDirectoryPath = command.outputURL
 

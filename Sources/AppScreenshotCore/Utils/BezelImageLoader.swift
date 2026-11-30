@@ -32,6 +32,12 @@ struct BezelImageLoader {
     }
 
     private func imageFileNameCandidates(_ device: AppScreenshotDevice) -> [String] {
+        switch device.model {
+        case .iPhoneDuoOuter, .iPhoneDuoInner:
+            let pose = device.model == .iPhoneDuoOuter ? "Outer Closed" : "Inner Open"
+            return ["iPhone Duo - \(device.color.rawValue) - \(pose) \(device.orientation.rawValue).png"]
+        default: break
+        }
         let defaultDeviceName = device.model.rawValue
 
         let candidates =

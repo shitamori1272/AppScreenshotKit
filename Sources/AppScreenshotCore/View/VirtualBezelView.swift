@@ -21,9 +21,16 @@ struct VirtualBezelView<Content: View>: View {
                 ScreenContentView {
                     content
                 }
+                .background {
+                    if let hinge = model.hingeRect {
+                        Capsule()
+                            .fill(model.deviceColor)
+                            .frame(width: hinge.width, height: hinge.height)
+                            .position(x: hinge.midX, y: hinge.midY)
+                    }
+                }
 
-                RoundedRectangle(cornerRadius: model.bezelRadius, style: .continuous)
-                    .inset(by: -model.bezelWidth / 2)
+                model.screenShape(insetBy: -model.bezelWidth / 2)
                     .stroke(lineWidth: model.bezelWidth)
                     .foregroundStyle(.black)
                     .frame(width: model.screenSize.width, height: model.screenSize.height)
@@ -43,10 +50,15 @@ struct VirtualBezelView<Content: View>: View {
                                     y: portrait ? centerInset : model.screenSize.height / 2
                                 )
                         }
+                        if let camera = model.cameraCutout {
+                            Circle()
+                                .fill(.black)
+                                .frame(width: camera.width, height: camera.height)
+                                .position(x: camera.midX, y: camera.midY)
+                        }
                     }
 
-                RoundedRectangle(cornerRadius: model.bezelRadius, style: .continuous)
-                    .inset(by: -model.deviceFrameWidth / 2 - model.bezelWidth)
+                model.screenShape(insetBy: -model.deviceFrameWidth / 2 - model.bezelWidth)
                     .stroke(lineWidth: model.deviceFrameWidth)
                     .foregroundStyle(model.deviceColor)
                     .frame(width: model.screenSize.width, height: model.screenSize.height)

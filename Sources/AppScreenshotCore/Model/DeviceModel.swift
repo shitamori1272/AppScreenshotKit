@@ -8,6 +8,8 @@
 import Foundation
 
 public enum DeviceModel: String, Sendable {
+    case iPhoneDuoOuter = "iPhone Duo Outer"
+    case iPhoneDuoInner = "iPhone Duo Inner"
     case iPhone18ProMax = "iPhone 18 Pro Max"
     case iPhone18Pro = "iPhone 18 Pro"
     case iPhone17ProMax = "iPhone 17 Pro Max"
@@ -44,6 +46,8 @@ public enum DeviceModel: String, Sendable {
     // https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications
     public var displayInch: String {
         switch self {
+        case .iPhoneDuoOuter: "5_4"
+        case .iPhoneDuoInner: "7_6"
         case .iPhone18ProMax, .iPhoneAir, .iPhone17ProMax, .iPhone16ProMax,
             .iPhone16Plus, .iPhone15ProMax, .iPhone15Plus, .iPhone14ProMax:
             "6_9"
