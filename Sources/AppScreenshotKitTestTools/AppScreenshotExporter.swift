@@ -11,7 +11,7 @@ import SwiftUI
 /// This class provides methods to export screenshots for given content types, supporting both file output and XCTest attachments.
 public class AppScreenshotExporter {
     let option: ExportOption
-    var appleDesignResourceBezelURL: URL = Bundle.module.resourceURL!.appending(path: "AppleDesignResource/Bezels")
+    var appleDesignResourceBezelURL: URL = Bundle.module.bundleURL.appending(path: "AppleDesignResource/Bezels")
 
     /// Initializes the exporter with the given export option.
     ///
