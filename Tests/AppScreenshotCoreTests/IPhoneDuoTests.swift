@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 import Testing
 
@@ -41,7 +42,13 @@ struct IPhoneDuoTests {
     @Test(arguments: [DeviceModel.iPhoneDuoOuter, .iPhoneDuoInner], DeviceOrientation.allCases)
     func catalogAndAppleBezels(model: DeviceModel, orientation: DeviceOrientation) throws {
         let devices = AppScreenshotSize.all.map(\.device).filter { $0.model == model && $0.orientation == orientation }
-        #expect(devices.count == 2)
+        if model == .iPhoneDuoInner {
+            #expect(devices.count == 4)
+            #expect(Set(devices.compactMap(\.duoInnerPose)) == [.fullyOpen, .partiallyOpen])
+        } else {
+            #expect(devices.count == 2)
+            #expect(devices.allSatisfy { $0.duoInnerPose == nil })
+        }
         #expect(Set(devices.map(\.color)) == [.nightSky, .starWhite])
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -54,5 +61,54 @@ struct IPhoneDuoTests {
             try expected.write(to: directory.appending(path: name))
             #expect(try BezelImageLoader().imageData(device, resourceBaseURL: directory) == expected)
         }
+    }
+
+    @Test(arguments: DeviceOrientation.allCases)
+    func simulatedFold(orientation: DeviceOrientation) {
+        let folded = AppScreenshotSize.iPhoneDuoInner(orientation: orientation, pose: .partiallyOpen).device
+        #expect(folded.simulatedFoldAxis == (orientation == .portrait ? .horizontal : .vertical))
+        #expect(AppScreenshotSize.iPhoneDuoInner(orientation: orientation).device.simulatedFoldAxis == nil)
+        #expect(AppScreenshotSize.iPhoneDuoOuter(orientation: orientation).device.simulatedFoldAxis == nil)
+    }
+
+    @Test(arguments: [
+        (
+            AppScreenshotSize.iPhoneDuoOuter(), HorizontalEdge.trailing,
+            ScreenshotStatusBarPlacement.side(centerX: 418, top: 83)
+        ),
+        (.iPhoneDuoOuter(orientation: .landscape), .leading, .hidden),
+        (.iPhoneDuoInner(orientation: .landscape), .trailing, .side(centerX: 903, top: 30)),
+    ])
+    func sideBars(size: AppScreenshotSize, edge: HorizontalEdge, status: ScreenshotStatusBarPlacement) {
+        #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == edge)
+        #expect(size.device.simulatedVerticalBarEdge(in: .rightToLeft) == (edge == .leading ? .trailing : .leading))
+        #expect(size.device.statusBarPlacement == status)
+    }
+
+    @Test func horizontalBars() {
+        for size in [AppScreenshotSize.iPhoneDuoInner(), .iPhone69Inch()] {
+            #expect(size.device.statusBarPlacement == .top)
+            #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == nil)
+        }
+    }
+
+    @MainActor
+    @Test func outerBezelKeepsHardwareOnTheSameSideInRTL() throws {
+        let device = AppScreenshotSize.iPhoneDuoOuter().device
+        func pixels(in direction: LayoutDirection) throws -> Data {
+            let screen = DeviceView { Color.white }.statusBarShown()
+                .environment(\.deviceModel, device)
+                .environment(\.layoutDirection, direction)
+                .frame(width: 262, height: 366)
+            let png = try PNGDataConverter().convert(screen)
+            let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
+            let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+            return try #require(image.dataProvider?.data) as Data
+        }
+
+        let leftToRight = try pixels(in: .leftToRight)
+        let rightToLeft = try pixels(in: .rightToLeft)
+        #expect(!leftToRight.isEmpty)
+        #expect(leftToRight == rightToLeft)
     }
 }

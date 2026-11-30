@@ -49,6 +49,9 @@ public class AppScreenshotExporter {
             var screenshotName = String(describing: Content.self)
             if device.model == .iPhoneDuoOuter || device.model == .iPhoneDuoInner {
                 screenshotName += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
+                if device.duoInnerPose == .partiallyOpen {
+                    screenshotName += "-PartiallyOpen"
+                }
             }
             if environment.tileCount > 1 {
                 screenshotName += "-\(output.count)"

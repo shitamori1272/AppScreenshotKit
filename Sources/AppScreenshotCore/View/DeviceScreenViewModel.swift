@@ -8,9 +8,16 @@
 import Foundation
 import SwiftUI
 
+enum ScreenshotStatusBarPlacement: Equatable {
+    case top
+    case side(centerX: CGFloat, top: CGFloat)
+    case hidden
+}
+
 /// Protocol for providing device screen information for rendering screenshots.
 protocol DeviceScreenViewModel {
     var screenSize: CGSize { get }
+    var statusBarPlacement: ScreenshotStatusBarPlacement { get }
     var safeAreaInsets: EdgeInsets { get }
     var horizontalSizeClass: UserInterfaceSizeClass { get }
     var verticalSizeClass: UserInterfaceSizeClass { get }
@@ -18,6 +25,15 @@ protocol DeviceScreenViewModel {
 
 /// Extension that can not be estimated from Bezel Image
 extension AppScreenshotDevice: DeviceScreenViewModel {
+
+    var statusBarPlacement: ScreenshotStatusBarPlacement {
+        switch (model, orientation) {
+        case (.iPhoneDuoOuter, .portrait): .side(centerX: screenSize.width - 48, top: 83)
+        case (.iPhoneDuoOuter, .landscape): .hidden
+        case (.iPhoneDuoInner, .landscape): .side(centerX: screenSize.width - 48, top: 30)
+        default: .top
+        }
+    }
 
     var screenSize: CGSize {
         switch model {

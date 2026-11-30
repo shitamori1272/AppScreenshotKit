@@ -41,10 +41,11 @@ struct MaterialDemo: View {
     .iPhoneDuoOuter(orientation: .landscape),
     .iPhoneDuoOuter(color: .starWhite),
     .iPhoneDuoInner(color: .starWhite, orientation: .landscape),
+    .iPhoneDuoInner(color: .starWhite, orientation: .landscape, pose: .partiallyOpen),
     options: .locale([Locale(identifier: "en_US")])
 )
 struct DuoDemo: View {
-    var body: some View { DeviceView { Color.teal } }
+    var body: some View { DeviceView { Color.teal }.statusBarShown() }
 }
 
 @MainActor
@@ -58,6 +59,7 @@ struct DuoDemo: View {
         ("iPhone_5_4_inch/DuoDemo-Night Sky-Landscape.png", 2034, 1398),
         ("iPhone_5_4_inch/DuoDemo-Star White-Portrait.png", 1398, 2034),
         ("iPhone_7_6_inch/DuoDemo-Star White-Landscape.png", 2853, 2007),
+        ("iPhone_7_6_inch/DuoDemo-Star White-Landscape-PartiallyOpen.png", 2853, 2007),
     ]
     #expect(outputs.count == expected.count)
     for (name, width, height) in expected {

@@ -9,6 +9,8 @@ import Foundation
 import SwiftUI
 
 /// Protocol for a device view model combining screen and appearance information.
-protocol DeviceViewModel: DeviceScreenViewModel, DeviceAppearanceViewModel, Sendable {}
+protocol DeviceViewModel: DeviceScreenViewModel, DeviceAppearanceViewModel, Sendable {
+    var model: DeviceModel { get }
+}
 
 extension AppScreenshotDevice: DeviceViewModel {}

@@ -16,6 +16,8 @@ import SwiftUI
 public struct DeviceView<Content: View>: View {
 
     @Environment(\.renderingStrategy) var renderingStrategy
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.deviceModel) private var device
     let content: Content
 
     /// Creates a new device view with the specified content.
@@ -26,16 +28,20 @@ public struct DeviceView<Content: View>: View {
     }
 
     public var body: some View {
-        switch renderingStrategy {
-        case .virtual:
-            VirtualBezelView {
-                content
-            }
-        case .appleResource(let imageData):
-            Bezel(bezelImageData: imageData) {
-                content
+        // Duo's hinge, cameras, and display mask follow the hardware in both writing directions.
+        let bezelDirection =
+            device.model == .iPhoneDuoOuter || device.model == .iPhoneDuoInner
+            ? LayoutDirection.leftToRight : layoutDirection
+        let screen = content.environment(\.layoutDirection, layoutDirection)
+        Group {
+            switch renderingStrategy {
+            case .virtual:
+                VirtualBezelView { screen }
+            case .appleResource(let imageData):
+                Bezel(bezelImageData: imageData) { screen }
             }
         }
+        .environment(\.layoutDirection, bezelDirection)
     }
 
     /// Configures the view to display a status bar in the device frame.
