@@ -54,4 +54,22 @@ struct IPhone18ProTests {
         let devices = AppScreenshotSize.all.map(\.device).filter { $0.model == model && $0.orientation == orientation }
         #expect(Set(devices.map(\.color)) == [.black, .silver, .glacier, .burgundy])
     }
+
+    @MainActor
+    @Test(arguments: DeviceOrientation.allCases)
+    func virtualBezelFitsItsBackgroundToTheDeviceImage(orientation: DeviceOrientation) throws {
+        let portrait = orientation == .portrait
+        let device = AppScreenshotSize.iPhone63Inch(model: .iPhone18Pro(orientation: orientation)).device
+        let renderer = ImageRenderer(
+            content: DeviceView { Color.green }
+                .environment(\.deviceModel, device)
+                .background(.red)
+        )
+        renderer.proposedSize = ProposedViewSize(width: portrait ? 270 : 624, height: portrait ? 624 : 270)
+
+        // Apple's 1350 × 2760 bezel fits this canvas at one fifth of its native size.
+        let image = try #require(renderer.cgImage)
+        #expect(image.width == (portrait ? 270 : 552))
+        #expect(image.height == (portrait ? 552 : 270))
+    }
 }

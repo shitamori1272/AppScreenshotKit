@@ -53,6 +53,7 @@ struct VirtualBezelView<Content: View>: View {
             }
             .frame(width: model.deviceViewSize.width, height: model.deviceViewSize.height)
         }
+        .aspectRatio(model.deviceViewSize, contentMode: .fit)
     }
 }
 
