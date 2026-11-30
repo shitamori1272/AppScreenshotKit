@@ -23,6 +23,7 @@ struct Bezel<Content: View>: View {
             .aspectRatio(contentMode: .fit)
             .background {
                 GeometryReader { proxy in
+                    let bezel = model.appldeBezelDefinition
                     ScreenContentView {
                         content
                     }
@@ -32,7 +33,10 @@ struct Bezel<Content: View>: View {
                             height: proxy.size.height / model.deviceViewSize.height
                         )
                     )
-                    .position(x: proxy.frame(in: .local).midX, y: proxy.frame(in: .local).midY)
+                    .position(
+                        x: proxy.size.width * bezel.screenRect.midX / bezel.imageSize.width,
+                        y: proxy.size.height * bezel.screenRect.midY / bezel.imageSize.height
+                    )
                 }
             }
     }

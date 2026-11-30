@@ -19,14 +19,15 @@ struct AppleDesignResourceBezelDefinition {
     ///   - orientation: The device orientation (portrait or landscape).
     init(deviceModel: DeviceModel, orientation: DeviceOrientation) {
         switch deviceModel {
-        case .iPhone17ProMax:
+        case .iPhone18ProMax, .iPhone17ProMax:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 1470, height: 3000)
                 self.screenRect = CGRect(x: 75, y: 66, width: 1320, height: 2868)
             case .landscape:
                 self.imageSize = CGSize(width: 3000, height: 1470)
-                self.screenRect = CGRect(x: 66, y: 75, width: 2868, height: 1320)
+                let screenY: CGFloat = deviceModel == .iPhone18ProMax ? 76 : 75
+                self.screenRect = CGRect(x: 66, y: screenY, width: 2868, height: 1320)
             }
         case .iPhoneAir:
             switch orientation {
@@ -37,7 +38,7 @@ struct AppleDesignResourceBezelDefinition {
                 self.imageSize = CGSize(width: 2880, height: 1380)
                 self.screenRect = CGRect(x: 72, y: 60, width: 2736, height: 1260)
             }
-        case .iPhone17Pro:
+        case .iPhone18Pro, .iPhone17Pro:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 1350, height: 2760)

@@ -64,6 +64,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
         case .mistBlue: Color(red: 120 / 255, green: 135 / 255, blue: 158 / 255)
         case .cosmicOrange: Color(red: 231 / 255, green: 113 / 255, blue: 49 / 255)
         case .deepBlue: Color(red: 62 / 255, green: 69 / 255, blue: 87 / 255)
+        case .burgundy: Color(red: 102 / 255, green: 65 / 255, blue: 71 / 255)
+        case .glacier: Color(red: 195 / 255, green: 206 / 255, blue: 222 / 255)
         case .blackTitanium: Color(red: 0x1B / 255, green: 0x1B / 255, blue: 0x1B / 255)
         case .whiteTitanium: Color(red: 0xDD / 255, green: 0xDD / 255, blue: 0xDD / 255)
         case .naturalTitanium: Color(red: 0x83 / 255, green: 0x7F / 255, blue: 0x7D / 255)
@@ -88,7 +90,7 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
     // TODO: More configuration required
     var bezelWidth: CGFloat {
         switch model {
-        case .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
+        case .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
@@ -101,7 +103,7 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
 
     var deviceFrameWidth: CGFloat {
         switch model {
-        case .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
+        case .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
@@ -113,6 +115,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
 
     var dynamicIdsand: DynamicIsLandViewModel? {
         switch model {
+        case .iPhone18Pro, .iPhone18ProMax:
+            DynamicIsLandViewModel(size: CGSize(width: 94, height: 36), radius: 18, topPadding: 14.5)
         case .iPhone15Pro, .iPhone15ProMax, .iPhone15, .iPhone15Plus,
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
@@ -131,7 +135,7 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
         case .iPhone17ProMax, .iPhoneAir, .iPhone16ProMax, .iPhone16Plus,
             .iPhone15ProMax, .iPhone15Plus, .iPhone14Plus, .iPhone14ProMax:
             55
-        case .iPhone17Pro, .iPhone16Pro: 62
+        case .iPhone18ProMax, .iPhone18Pro, .iPhone17Pro, .iPhone16Pro: 62
         case .iPhone17, .iPhone16, .iPhone15, .iPhone15Pro, .iPhone14Pro, .iPhone14: 47.33
         case .iPadPro11M4, .iPadPro13M4: 30
         case .iPadAir11M2, .iPadAir13M2: 18

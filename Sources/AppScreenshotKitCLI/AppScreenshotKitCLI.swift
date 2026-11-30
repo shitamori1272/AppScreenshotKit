@@ -10,7 +10,8 @@ struct AppScreenshotKitCLI {
         case .downloadBezelImage:
             let rssURL = URL(string: "https://developer.apple.com/design/downloads/sketch-bezels.rss")!
             let additionalDMGURLs = [
-                URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg")!
+                URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg")!,
+                URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg")!,
             ]
             let outputDirectoryPath = command.outputURL
 
