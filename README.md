@@ -152,9 +152,11 @@ Within a screenshot view, read `@Environment(\.appScreenshotEnvironment) var scr
 
 - `screenshot.device.simulatedFoldAxis` gives the direction of the center fold for a partially open inner display. It is horizontal in portrait and vertical in landscape.
 - `screenshot.device.simulatedVerticalBarEdge(in: layoutDirection)` gives the edge for custom toolbar controls. Read `layoutDirection` from the SwiftUI environment.
-- `DeviceView { … }.statusBarShown()` draws the simulated status indicators at the top on inner portrait and on the right on outer portrait and inner landscape. Outer landscape hides the indicators.
+- `DeviceView { … }.statusBarShown()` draws a fixed `9:41` clock and a signal ring. They appear side by side at the top right in inner portrait and stack on the right in outer portrait and inner landscape. Outer landscape hides both.
 
-These options work in batch exports on an ordinary iPhone simulator. Standard SwiftUI navigation uses the configured size classes. The OS controls `toolbarVerticalEdge`, hinge notifications, and reserved regions on the host, so standard toolbar buttons can stay horizontal in the exported image.
+Run [`exportDuoDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) in DemoApp on an ordinary iPhone simulator. It exports six layouts across both orientations for the closed, fully open, and partially open poses. A second bezel color for outer portrait brings the total to seven PNGs. The example reads `simulatedFoldAxis` to place the timer and session details on opposite sides of the fold.
+
+The host OS controls hinge notifications, reserved regions, and `toolbarVerticalEdge`. Selecting `.partiallyOpen` does not create a system hinge region. Standard SwiftUI navigation uses the configured size classes, but toolbar buttons can stay horizontal.
 
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
