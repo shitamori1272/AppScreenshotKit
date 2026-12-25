@@ -49,6 +49,7 @@ struct MaterialDemo: View {
 struct DuoDemo: View {
     var body: some View {
         DeviceView { FocusTimer() }
+            .homeIndicatorShown()
             .statusBarShown()
             .environment(\.colorScheme, .light)
     }

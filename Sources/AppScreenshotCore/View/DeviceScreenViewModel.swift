@@ -19,6 +19,7 @@ enum ScreenshotStatusBarPlacement: Equatable {
 protocol DeviceScreenViewModel {
     var screenSize: CGSize { get }
     var statusBarPlacement: ScreenshotStatusBarPlacement { get }
+    var homeIndicatorWidth: CGFloat? { get }
     var safeAreaInsets: EdgeInsets { get }
     var horizontalSizeClass: UserInterfaceSizeClass { get }
     var verticalSizeClass: UserInterfaceSizeClass { get }
@@ -34,6 +35,16 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
         case (.iPhoneDuoInner, .portrait): .topTrailing
         case (.iPhoneDuoInner, .landscape): .side(top: 30)
         default: .top
+        }
+    }
+
+    var homeIndicatorWidth: CGFloat? {
+        switch (model, orientation) {
+        case (.iPhoneDuoOuter, .portrait): 167
+        case (.iPhoneDuoOuter, .landscape): 174
+        case (.iPhoneDuoInner, .portrait): 239
+        case (.iPhoneDuoInner, .landscape): 245
+        default: nil
         }
     }
 

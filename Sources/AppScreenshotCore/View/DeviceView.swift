@@ -19,6 +19,8 @@ public struct DeviceView<Content: View>: View {
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.deviceModel) private var device
     let content: Content
+    private var showsStatusBar = false
+    private var showsHomeIndicator = false
 
     /// Creates a new device view with the specified content.
     ///
@@ -39,13 +41,25 @@ public struct DeviceView<Content: View>: View {
             }
         }
         .environment(\.layoutDirection, bezelDirection)
+        .environment(\.statusBarShown, showsStatusBar)
+        .environment(\.homeIndicatorShown, showsHomeIndicator)
     }
 
     /// Configures the view to display a status bar in the device frame.
     ///
     /// - Returns: A modified view with the status bar displayed.
-    public func statusBarShown() -> some View {
-        self.environment(\.statusBarShown, true)
+    public func statusBarShown() -> Self {
+        var copy = self
+        copy.showsStatusBar = true
+        return copy
+    }
+
+    /// Shows or hides the home indicator on iPhone Duo displays only.
+    /// The indicator is hidden by default.
+    public func homeIndicatorShown(_ shown: Bool = true) -> Self {
+        var copy = self
+        copy.showsHomeIndicator = shown
+        return copy
     }
 }
 

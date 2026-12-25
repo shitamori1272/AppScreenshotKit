@@ -93,23 +93,67 @@ struct IPhoneDuoTests {
         #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == nil)
     }
 
+    @Test(arguments: [
+        (AppScreenshotSize.iPhoneDuoOuter(), CGFloat(167)),
+        (.iPhoneDuoOuter(orientation: .landscape), 174),
+        (.iPhoneDuoInner(), 239),
+        (.iPhoneDuoInner(orientation: .landscape), 245),
+        (.iPhoneDuoInner(pose: .partiallyOpen), 239),
+        (.iPhoneDuoInner(orientation: .landscape, pose: .partiallyOpen), 245),
+    ])
+    func homeIndicatorWidth(size: AppScreenshotSize, width: CGFloat) {
+        #expect(size.device.homeIndicatorWidth == width)
+    }
+
+    @MainActor
+    @Test func homeIndicatorIsOptInAndComposesWithStatusBar() throws {
+        let device = AppScreenshotSize.iPhoneDuoOuter().device
+        let view = DeviceView { Color.white }
+        let baseline = try pixels(view, on: device)
+        let shown = try pixels(view.homeIndicatorShown(), on: device)
+        #expect(shown != baseline)
+        #expect(try pixels(view.homeIndicatorShown().homeIndicatorShown(false), on: device) == baseline)
+
+        let both = try pixels(view.statusBarShown().homeIndicatorShown(), on: device)
+        #expect(both != shown)
+        #expect(try pixels(view.homeIndicatorShown().statusBarShown(), on: device) == both)
+        #expect(try pixels(view.statusBarShown(), on: device) != both)
+    }
+
+    @MainActor
+    @Test func homeIndicatorLeavesOtherDevicesUnchanged() throws {
+        let device = AppScreenshotSize.iPhone69Inch().device
+        let view = DeviceView { Color.white }
+        #expect(device.homeIndicatorWidth == nil)
+        let baseline = try pixels(view, on: device)
+        #expect(try pixels(view.homeIndicatorShown(), on: device) == baseline)
+    }
+
     @MainActor
     @Test func outerBezelKeepsHardwareOnTheSameSideInRTL() throws {
         let device = AppScreenshotSize.iPhoneDuoOuter().device
-        func pixels(in direction: LayoutDirection) throws -> Data {
-            let screen = DeviceView { Color.white }.statusBarShown()
-                .environment(\.deviceModel, device)
-                .environment(\.layoutDirection, direction)
-                .frame(width: 262, height: 366)
-            let png = try PNGDataConverter().convert(screen)
-            let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
-            let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-            return try #require(image.dataProvider?.data) as Data
-        }
-
-        let leftToRight = try pixels(in: .leftToRight)
-        let rightToLeft = try pixels(in: .rightToLeft)
+        let view = DeviceView { Color.white }.statusBarShown()
+        let leftToRight = try pixels(view, on: device, direction: .leftToRight)
+        let rightToLeft = try pixels(view, on: device, direction: .rightToLeft)
         #expect(!leftToRight.isEmpty)
         #expect(leftToRight == rightToLeft)
+    }
+
+    @MainActor
+    private func pixels(
+        _ view: DeviceView<Color>,
+        on device: AppScreenshotDevice,
+        direction: LayoutDirection = .leftToRight
+    ) throws -> Data {
+        let screen =
+            view
+            .environment(\.deviceModel, device)
+            .environment(\.layoutDirection, direction)
+            .environment(\.colorScheme, .light)
+            .frame(width: 262, height: 366)
+        let png = try PNGDataConverter().convert(screen)
+        let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
+        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        return try #require(image.dataProvider?.data) as Data
     }
 }

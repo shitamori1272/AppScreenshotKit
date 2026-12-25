@@ -13,6 +13,8 @@ struct ScreenContentView<Content: View>: View {
     let content: Content
     @Environment(\.deviceModel) var model: DeviceViewModel
     @Environment(\.statusBarShown) var statusBarShown
+    @Environment(\.homeIndicatorShown) private var homeIndicatorShown
+    @Environment(\.colorScheme) private var colorScheme
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -91,6 +93,14 @@ struct ScreenContentView<Content: View>: View {
                 .foregroundStyle(.primary)
                 .fixedSize()
                 .padding(.trailing, inset)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if homeIndicatorShown, let width = model.homeIndicatorWidth {
+                Capsule()
+                    .fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.6))
+                    .frame(width: width, height: 5)
+                    .padding(.bottom, 8)
             }
         }
         .clipShape(model.screenShape(insetBy: 0))

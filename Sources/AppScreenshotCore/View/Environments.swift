@@ -27,6 +27,10 @@ struct StatusBarShownEnvironmentKey: EnvironmentKey {
     static let defaultValue: Bool = false
 }
 
+private struct HomeIndicatorShownEnvironmentKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
 /// An environment key for storing the current AppScreenshotEnvironment.
 struct AppScreenshotEnvironmentEnvironmentKey: EnvironmentKey {
     static let defaultValue: AppScreenshotEnvironment = AppScreenshotEnvironment(
@@ -59,6 +63,11 @@ extension EnvironmentValues {
     var statusBarShown: Bool {
         get { self[StatusBarShownEnvironmentKey.self] }
         set { self[StatusBarShownEnvironmentKey.self] = newValue }
+    }
+
+    var homeIndicatorShown: Bool {
+        get { self[HomeIndicatorShownEnvironmentKey.self] }
+        set { self[HomeIndicatorShownEnvironmentKey.self] = newValue }
     }
 
     /// The current AppScreenshotEnvironment in the environment.

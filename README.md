@@ -142,9 +142,15 @@ Landscape swaps the width and height. Both displays support `.nightSky` and `.st
     .iPhoneDuoInner(color: .starWhite, orientation: .landscape)
 )
 struct DuoScreenshot: View {
-    var body: some View { DeviceView { DemoAppView() } }
+    var body: some View {
+        DeviceView { DemoAppView() }
+            .homeIndicatorShown()
+            .statusBarShown()
+    }
 }
 ```
+
+The home indicator is off by default. Call `.homeIndicatorShown()` to draw it on either Duo display. It stays centered at the bottom of the screen without changing the safe area. You can use it independently of the status bar. Other device models are unchanged.
 
 Use `.iPhoneDuoInner(orientation: .landscape, pose: .partiallyOpen)` to include a folded layout in the same export. Both inner poses use the flat inner-display bezel. Partially open exports have a `-PartiallyOpen` filename suffix.
 
@@ -156,7 +162,7 @@ Within a screenshot view, read `@Environment(\.appScreenshotEnvironment) var scr
 
 Run [`exportDuoDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) in DemoApp on an ordinary iPhone simulator. It exports six layouts across both orientations for the closed, fully open, and partially open poses. A second bezel color for outer portrait brings the total to seven PNGs. The example reads `simulatedFoldAxis` to place the timer and session details on opposite sides of the fold.
 
-The host OS controls hinge notifications, reserved regions, and `toolbarVerticalEdge`. Selecting `.partiallyOpen` does not create a system hinge region. Standard SwiftUI navigation uses the configured size classes, but toolbar buttons can stay horizontal.
+**Limitations of batch export.** The host OS controls hinge notifications, reserved regions, and `toolbarVerticalEdge`. Selecting `.partiallyOpen` does not create a system hinge region. With `NavigationStack`, the title and list can shift, and standard toolbar buttons can remain at the top or bottom or become hard to see. Check these screens on a Duo simulator if your screenshots rely on the system's vertical toolbar.
 
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
