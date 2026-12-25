@@ -28,10 +28,7 @@ public struct DeviceView<Content: View>: View {
     }
 
     public var body: some View {
-        // Duo's hinge, cameras, and display mask follow the hardware in both writing directions.
-        let bezelDirection =
-            device.model == .iPhoneDuoOuter || device.model == .iPhoneDuoInner
-            ? LayoutDirection.leftToRight : layoutDirection
+        let bezelDirection = device.model.isIPhoneDuo ? LayoutDirection.leftToRight : layoutDirection
         let screen = content.environment(\.layoutDirection, layoutDirection)
         Group {
             switch renderingStrategy {

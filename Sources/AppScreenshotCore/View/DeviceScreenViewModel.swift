@@ -10,7 +10,8 @@ import SwiftUI
 
 enum ScreenshotStatusBarPlacement: Equatable {
     case top
-    case side(centerX: CGFloat, top: CGFloat)
+    case topTrailing
+    case side(top: CGFloat)
     case hidden
 }
 
@@ -28,9 +29,10 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
 
     var statusBarPlacement: ScreenshotStatusBarPlacement {
         switch (model, orientation) {
-        case (.iPhoneDuoOuter, .portrait): .side(centerX: screenSize.width - 48, top: 83)
+        case (.iPhoneDuoOuter, .portrait): .side(top: 83)
         case (.iPhoneDuoOuter, .landscape): .hidden
-        case (.iPhoneDuoInner, .landscape): .side(centerX: screenSize.width - 48, top: 30)
+        case (.iPhoneDuoInner, .portrait): .topTrailing
+        case (.iPhoneDuoInner, .landscape): .side(top: 30)
         default: .top
         }
     }

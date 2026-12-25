@@ -143,7 +143,6 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
         return CGRect(x: x, y: 30, width: 36, height: 36)
     }
 
-    // Visible spine of the closed device, in screen coordinates.
     var hingeRect: CGRect? {
         guard model == .iPhoneDuoOuter else { return nil }
         switch orientation {

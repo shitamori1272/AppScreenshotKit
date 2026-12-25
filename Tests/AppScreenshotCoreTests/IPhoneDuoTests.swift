@@ -72,12 +72,10 @@ struct IPhoneDuoTests {
     }
 
     @Test(arguments: [
-        (
-            AppScreenshotSize.iPhoneDuoOuter(), HorizontalEdge.trailing,
-            ScreenshotStatusBarPlacement.side(centerX: 418, top: 83)
-        ),
+        (AppScreenshotSize.iPhoneDuoOuter(), HorizontalEdge.trailing, ScreenshotStatusBarPlacement.side(top: 83)),
         (.iPhoneDuoOuter(orientation: .landscape), .leading, .hidden),
-        (.iPhoneDuoInner(orientation: .landscape), .trailing, .side(centerX: 903, top: 30)),
+        (.iPhoneDuoInner(orientation: .landscape), .trailing, .side(top: 30)),
+        (.iPhoneDuoInner(orientation: .landscape, pose: .partiallyOpen), .trailing, .side(top: 30)),
     ])
     func sideBars(size: AppScreenshotSize, edge: HorizontalEdge, status: ScreenshotStatusBarPlacement) {
         #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == edge)
@@ -85,11 +83,14 @@ struct IPhoneDuoTests {
         #expect(size.device.statusBarPlacement == status)
     }
 
-    @Test func horizontalBars() {
-        for size in [AppScreenshotSize.iPhoneDuoInner(), .iPhone69Inch()] {
-            #expect(size.device.statusBarPlacement == .top)
-            #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == nil)
-        }
+    @Test(arguments: [
+        (AppScreenshotSize.iPhoneDuoInner(), ScreenshotStatusBarPlacement.topTrailing),
+        (.iPhoneDuoInner(pose: .partiallyOpen), .topTrailing),
+        (.iPhone69Inch(), .top),
+    ])
+    func horizontalBars(size: AppScreenshotSize, status: ScreenshotStatusBarPlacement) {
+        #expect(size.device.statusBarPlacement == status)
+        #expect(size.device.simulatedVerticalBarEdge(in: .leftToRight) == nil)
     }
 
     @MainActor

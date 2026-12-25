@@ -70,6 +70,12 @@ extension AppScreenshotSize {
     }
 }
 
+extension DeviceModel {
+    package var isIPhoneDuo: Bool {
+        self == .iPhoneDuoOuter || self == .iPhoneDuoInner
+    }
+}
+
 extension AppScreenshotDevice {
     /// The direction of the center fold in screen coordinates when the configured inner display is partially open.
     public var simulatedFoldAxis: Axis? {

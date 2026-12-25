@@ -64,41 +64,59 @@ struct ScreenContentView<Content: View>: View {
         #elseif canImport(AppKit)
             .background(Color(NSColor.windowBackgroundColor))
         #endif
-        .overlay(alignment: .topLeading) {
-            if statusBarShown, case .side(let centerX, let top) = model.statusBarPlacement {
-                DuoSideStatusBar()
-                    .position(x: centerX, y: top + 33)
+        .overlay(alignment: .topTrailing) {
+            if statusBarShown {
+                let clock = Text(verbatim: "9:41")
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .frame(height: 20)
+                let inset = 48 - DuoSignalRing.diameter / 2
+                Group {
+                    switch model.statusBarPlacement {
+                    case .topTrailing:
+                        HStack(spacing: 16) {
+                            clock
+                            DuoSignalRing()
+                        }
+                        .padding(.top, inset)
+                    case .side(let top):
+                        VStack(spacing: 6.5) {
+                            clock
+                            DuoSignalRing()
+                        }
+                        .padding(.top, top)
+                    case .top, .hidden:
+                        EmptyView()
+                    }
+                }
+                .foregroundStyle(.primary)
+                .fixedSize()
+                .padding(.trailing, inset)
             }
         }
         .clipShape(model.screenShape(insetBy: 0))
     }
 }
 
-private struct DuoSideStatusBar: View {
+private struct DuoSignalRing: View {
+    static let diameter: CGFloat = 41
+
     var body: some View {
-        VStack(spacing: 6) {
-            Text(verbatim: "09:41")
-                .font(.system(size: 16, weight: .semibold))
-                .frame(height: 20)
-            ZStack {
+        ZStack {
+            Circle()
+                .inset(by: 1.5)
+                .trim(from: 0, to: 2.0 / 3)
+                .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(150))
+            ForEach(0..<4) { index in
+                let angle = Angle.degrees(57 + Double(index) * 22)
                 Circle()
-                    .inset(by: 1.5)
-                    .trim(from: 0, to: 2.0 / 3)
-                    .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .rotationEffect(.degrees(150))
-                ForEach(0..<4) { index in
-                    let angle = Angle.degrees(57 + Double(index) * 22)
-                    Circle()
-                        .fill(.secondary)
-                        .frame(width: 4, height: 4)
-                        .offset(x: 18.5 * cos(angle.radians), y: 18.5 * sin(angle.radians))
-                }
-                Image(systemName: "wifi")
-                    .font(.system(size: 15, weight: .bold))
+                    .fill(.secondary)
+                    .frame(width: 4, height: 4)
+                    .offset(x: 19 * cos(angle.radians), y: 19 * sin(angle.radians))
             }
-            .frame(width: 40, height: 40)
+            Image(systemName: "wifi")
+                .font(.system(size: 15, weight: .bold))
         }
-        .foregroundStyle(.primary)
-        .fixedSize()
+        .frame(width: Self.diameter, height: Self.diameter)
     }
 }
