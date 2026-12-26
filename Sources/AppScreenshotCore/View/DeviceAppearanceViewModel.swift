@@ -11,7 +11,9 @@ import SwiftUI
 /// Protocol for providing device appearance information for rendering device frames.
 protocol DeviceAppearanceViewModel {
     var bezelWidth: CGFloat { get }
-    var bezelRadius: CGFloat { get }
+    func screenShape(insetBy inset: CGFloat) -> AnyShape
+    var cameraCutout: CGRect? { get }
+    var hingeRect: CGRect? { get }
     var deviceViewSize: CGSize { get }
     var deviceFrameWidth: CGFloat { get }
     var deviceColor: Color { get }
@@ -49,6 +51,8 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
 
     var deviceColor: Color {
         switch color {
+        case .nightSky: Color(red: 90 / 255, green: 106 / 255, blue: 133 / 255)
+        case .starWhite: Color(red: 154 / 255, green: 152 / 255, blue: 144 / 255)
         case .black: Color(red: 0x1F / 255, green: 0x20 / 255, blue: 0x20 / 255)
         case .white: Color(red: 0xF9 / 255, green: 0xF6 / 255, blue: 0xEF / 255)
         case .blue: Color(red: 0x27 / 255, green: 0x67 / 255, blue: 0x87 / 255)
@@ -90,11 +94,12 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
     // TODO: More configuration required
     var bezelWidth: CGFloat {
         switch model {
-        case .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
+        case .iPhoneDuoOuter, .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
             10
+        case .iPhoneDuoInner: 16
         case .iPadAir13M2, .iPadPro13M4: 44
         case .iPadMini, .iPad: 60
         case .iPadAir11M2, .iPadPro11M4: 54
@@ -103,11 +108,12 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
 
     var deviceFrameWidth: CGFloat {
         switch model {
-        case .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
+        case .iPhoneDuoOuter, .iPhone18Pro, .iPhone18ProMax, .iPhone15, .iPhone15Plus, .iPhone15Pro, .iPhone15ProMax,
             .iPhone16, .iPhone16Plus, .iPhone16Pro, .iPhone16ProMax,
             .iPhone17, .iPhone17Pro, .iPhone17ProMax, .iPhoneAir,
             .iPhone14ProMax, .iPhone14Plus, .iPhone14Pro, .iPhone14:
             return 6
+        case .iPhoneDuoInner: return 4
         case .iPadMini, .iPadAir11M2, .iPadAir13M2, .iPadPro11M4, .iPadPro13M4, .iPad:
             return 8
         }
@@ -130,8 +136,42 @@ extension AppScreenshotDevice: DeviceAppearanceViewModel {
         }
     }
 
-    var bezelRadius: CGFloat {
+    var cameraCutout: CGRect? {
+        guard model == .iPhoneDuoOuter else { return nil }
+        // Coordinates in screen points, measured from the Outer Closed bezel.
+        let x = orientation == .portrait ? screenSize.width - 66 : 30
+        return CGRect(x: x, y: 30, width: 36, height: 36)
+    }
+
+    var hingeRect: CGRect? {
+        guard model == .iPhoneDuoOuter else { return nil }
+        switch orientation {
+        case .portrait:
+            return CGRect(x: -26, y: -9, width: 24, height: screenSize.height + 18)
+        case .landscape:
+            return CGRect(x: -9, y: screenSize.height + 2, width: screenSize.width + 18, height: 24)
+        }
+    }
+
+    func screenShape(insetBy inset: CGFloat) -> AnyShape {
+        if model == .iPhoneDuoOuter {
+            // The hinge runs along the left edge in portrait and the bottom edge in landscape.
+            let portrait = orientation == .portrait
+            let shape = UnevenRoundedRectangle(
+                topLeadingRadius: portrait ? 8 : bezelRadius,
+                bottomLeadingRadius: 8,
+                bottomTrailingRadius: portrait ? bezelRadius : 8,
+                topTrailingRadius: bezelRadius
+            )
+            return AnyShape(shape.inset(by: inset))
+        }
+        return AnyShape(RoundedRectangle(cornerRadius: bezelRadius).inset(by: inset))
+    }
+
+    private var bezelRadius: CGFloat {
         switch model {
+        case .iPhoneDuoOuter: 59
+        case .iPhoneDuoInner: 55
         case .iPhone17ProMax, .iPhoneAir, .iPhone16ProMax, .iPhone16Plus,
             .iPhone15ProMax, .iPhone15Plus, .iPhone14Plus, .iPhone14ProMax:
             55

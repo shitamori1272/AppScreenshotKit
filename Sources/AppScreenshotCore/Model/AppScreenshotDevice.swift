@@ -20,4 +20,7 @@ public struct AppScreenshotDevice: Sendable, Hashable, Equatable {
 
     /// The model of the device (iPhone, iPad, etc.)
     public let model: DeviceModel
+
+    /// The configured inner-display pose, or nil for other displays.
+    public internal(set) var duoInnerPose: AppScreenshotSize.IPhoneDuoInnerPose?
 }

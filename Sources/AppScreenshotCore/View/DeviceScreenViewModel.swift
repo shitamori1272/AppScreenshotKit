@@ -8,9 +8,18 @@
 import Foundation
 import SwiftUI
 
+enum ScreenshotStatusBarPlacement: Equatable {
+    case top
+    case topTrailing
+    case side(top: CGFloat)
+    case hidden
+}
+
 /// Protocol for providing device screen information for rendering screenshots.
 protocol DeviceScreenViewModel {
     var screenSize: CGSize { get }
+    var statusBarPlacement: ScreenshotStatusBarPlacement { get }
+    var homeIndicatorWidth: CGFloat? { get }
     var safeAreaInsets: EdgeInsets { get }
     var horizontalSizeClass: UserInterfaceSizeClass { get }
     var verticalSizeClass: UserInterfaceSizeClass { get }
@@ -19,8 +28,32 @@ protocol DeviceScreenViewModel {
 /// Extension that can not be estimated from Bezel Image
 extension AppScreenshotDevice: DeviceScreenViewModel {
 
+    var statusBarPlacement: ScreenshotStatusBarPlacement {
+        switch (model, orientation) {
+        case (.iPhoneDuoOuter, .portrait): .side(top: 83)
+        case (.iPhoneDuoOuter, .landscape): .hidden
+        case (.iPhoneDuoInner, .portrait): .topTrailing
+        case (.iPhoneDuoInner, .landscape): .side(top: 30)
+        default: .top
+        }
+    }
+
+    var homeIndicatorWidth: CGFloat? {
+        switch (model, orientation) {
+        case (.iPhoneDuoOuter, .portrait): 167
+        case (.iPhoneDuoOuter, .landscape): 174
+        case (.iPhoneDuoInner, .portrait): 239
+        case (.iPhoneDuoInner, .landscape): 245
+        default: nil
+        }
+    }
+
     var screenSize: CGSize {
         switch model {
+        case .iPhoneDuoOuter:
+            return orientation == .portrait ? CGSize(width: 466, height: 678) : CGSize(width: 678, height: 466)
+        case .iPhoneDuoInner:
+            return orientation == .portrait ? CGSize(width: 669, height: 951) : CGSize(width: 951, height: 669)
         case .iPhone18ProMax, .iPhone17ProMax, .iPhone16ProMax:
             return switch orientation {
             case .portrait: CGSize(width: 440, height: 956)
@@ -85,6 +118,16 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
     var safeAreaInsets: EdgeInsets {
         switch model {
+        case .iPhoneDuoOuter:
+            return switch orientation {
+            case .portrait: EdgeInsets(top: 0, leading: 0, bottom: 34, trailing: 84)
+            case .landscape: EdgeInsets(top: 0, leading: 84, bottom: 34, trailing: 0)
+            }
+        case .iPhoneDuoInner:
+            return switch orientation {
+            case .portrait: EdgeInsets(top: 82, leading: 0, bottom: 34, trailing: 0)
+            case .landscape: EdgeInsets(top: 0, leading: 0, bottom: 34, trailing: 84)
+            }
         case .iPhone18Pro, .iPhone18ProMax:
             return switch orientation {
             case .portrait: EdgeInsets(top: 62, leading: 0, bottom: 34, trailing: 0)
@@ -120,6 +163,7 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
 
     var horizontalSizeClass: UserInterfaceSizeClass {
+        if model == .iPhoneDuoInner { return .regular }
         switch model.category {
         case .iPad:
             // iPadは常にregular
@@ -142,6 +186,7 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
     }
 
     var verticalSizeClass: UserInterfaceSizeClass {
+        if model == .iPhoneDuoInner { return .regular }
         switch model.category {
         case .iPad:
             // iPadは常にregular

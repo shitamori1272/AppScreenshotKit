@@ -13,6 +13,8 @@ struct ScreenContentView<Content: View>: View {
     let content: Content
     @Environment(\.deviceModel) var model: DeviceViewModel
     @Environment(\.statusBarShown) var statusBarShown
+    @Environment(\.homeIndicatorShown) private var homeIndicatorShown
+    @Environment(\.colorScheme) private var colorScheme
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -22,7 +24,7 @@ struct ScreenContentView<Content: View>: View {
         HostingViewWrap {
             content
                 .overlay(alignment: .top) {
-                    if statusBarShown {
+                    if statusBarShown, model.statusBarPlacement == .top {
                         HStack(spacing: 0) {
                             Text("09:41")
                                 .font(.system(size: 17, weight: .semibold))
@@ -64,10 +66,67 @@ struct ScreenContentView<Content: View>: View {
         #elseif canImport(AppKit)
             .background(Color(NSColor.windowBackgroundColor))
         #endif
-        .clipShape(
-            RoundedRectangle(
-                cornerRadius: model.bezelRadius
-            )
-        )
+        .overlay(alignment: .topTrailing) {
+            if statusBarShown {
+                let clock = Text(verbatim: "9:41")
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .frame(height: 20)
+                let inset = 48 - DuoSignalRing.diameter / 2
+                Group {
+                    switch model.statusBarPlacement {
+                    case .topTrailing:
+                        HStack(spacing: 16) {
+                            clock
+                            DuoSignalRing()
+                        }
+                        .padding(.top, inset)
+                    case .side(let top):
+                        VStack(spacing: 6.5) {
+                            clock
+                            DuoSignalRing()
+                        }
+                        .padding(.top, top)
+                    case .top, .hidden:
+                        EmptyView()
+                    }
+                }
+                .foregroundStyle(.primary)
+                .fixedSize()
+                .padding(.trailing, inset)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if homeIndicatorShown, let width = model.homeIndicatorWidth {
+                Capsule()
+                    .fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.6))
+                    .frame(width: width, height: 5)
+                    .padding(.bottom, 8)
+            }
+        }
+        .clipShape(model.screenShape(insetBy: 0))
+    }
+}
+
+private struct DuoSignalRing: View {
+    static let diameter: CGFloat = 41
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .inset(by: 1.5)
+                .trim(from: 0, to: 2.0 / 3)
+                .stroke(style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(150))
+            ForEach(0..<4) { index in
+                let angle = Angle.degrees(57 + Double(index) * 22)
+                Circle()
+                    .fill(.secondary)
+                    .frame(width: 4, height: 4)
+                    .offset(x: 19 * cos(angle.radians), y: 19 * sin(angle.radians))
+            }
+            Image(systemName: "wifi")
+                .font(.system(size: 15, weight: .bold))
+        }
+        .frame(width: Self.diameter, height: Self.diameter)
     }
 }

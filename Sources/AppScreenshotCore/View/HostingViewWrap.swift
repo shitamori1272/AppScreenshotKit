@@ -7,9 +7,36 @@
 
 import SwiftUI
 
+struct HostingViewWrap<Content: View>: View {
+    @Environment(\.deviceModel) private var device
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        if device.model.isIPhoneDuo {
+            let insets = device.safeAreaInsets
+            content
+                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: insets.top) }
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: insets.bottom) }
+                .safeAreaInset(edge: .leading, spacing: 0) { Color.clear.frame(width: insets.leading) }
+                .safeAreaInset(edge: .trailing, spacing: 0) { Color.clear.frame(width: insets.trailing) }
+                .ignoresSafeArea()
+        } else {
+            #if canImport(UIKit)
+                HostedContent { content }
+            #else
+                content
+            #endif
+        }
+    }
+}
+
 #if canImport(UIKit)
     /// A UIViewControllerRepresentable that wraps SwiftUI content for UIKit hosting.
-    struct HostingViewWrap<Content: View>: UIViewControllerRepresentable {
+    private struct HostedContent<Content: View>: UIViewControllerRepresentable {
 
         let content: Content
 
@@ -44,19 +71,6 @@ import SwiftUI
                 bottom: insets.bottom,
                 right: insets.trailing
             )
-        }
-    }
-#else
-    struct HostingViewWrap<Content: View>: View {
-
-        let content: Content
-
-        init(@ViewBuilder content: () -> Content) {
-            self.content = content()
-        }
-
-        var body: some View {
-            content
         }
     }
 #endif

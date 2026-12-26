@@ -133,6 +133,37 @@ struct ProductScreenshot: View {
 }
 ```
 
+For iPhone Duo, choose the outer display (1398 × 2034 pixels) or inner display (2007 × 2853 pixels).
+Landscape swaps the width and height. Both displays support `.nightSky` and `.starWhite`.
+
+```swift
+@AppScreenshot(
+    .iPhoneDuoOuter(),
+    .iPhoneDuoInner(color: .starWhite, orientation: .landscape)
+)
+struct DuoScreenshot: View {
+    var body: some View {
+        DeviceView { DemoAppView() }
+            .homeIndicatorShown()
+            .statusBarShown()
+    }
+}
+```
+
+The home indicator is off by default. Call `.homeIndicatorShown()` to draw it on either Duo display. It stays centered at the bottom of the screen without changing the safe area. You can use it independently of the status bar. Other device models are unchanged.
+
+Use `.iPhoneDuoInner(orientation: .landscape, pose: .partiallyOpen)` to include a folded layout in the same export. Both inner poses use the flat inner-display bezel. Partially open exports have a `-PartiallyOpen` filename suffix.
+
+Within a screenshot view, read `@Environment(\.appScreenshotEnvironment) var screenshot` to adapt custom UI to the configured device.
+
+- `screenshot.device.simulatedFoldAxis` gives the direction of the center fold for a partially open inner display. It is horizontal in portrait and vertical in landscape.
+- `screenshot.device.simulatedVerticalBarEdge(in: layoutDirection)` gives the edge for custom toolbar controls. Read `layoutDirection` from the SwiftUI environment.
+- `DeviceView { … }.statusBarShown()` draws a fixed `9:41` clock and a signal ring. They appear side by side at the top right in inner portrait and stack on the right in outer portrait and inner landscape. Outer landscape hides both.
+
+Run [`exportDuoDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) in DemoApp on an ordinary iPhone simulator. It exports six layouts across both orientations for the closed, fully open, and partially open poses. A second bezel color for outer portrait brings the total to seven PNGs. The example reads `simulatedFoldAxis` to place the timer and session details on opposite sides of the fold.
+
+**Limitations of batch export.** The host OS controls hinge notifications, reserved regions, and `toolbarVerticalEdge`. Selecting `.partiallyOpen` does not create a system hinge region. With `NavigationStack`, the title and list can shift, and standard toolbar buttons can remain at the top or bottom or become hard to see. Check these screens on a Duo simulator if your screenshots rely on the system's vertical toolbar.
+
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):

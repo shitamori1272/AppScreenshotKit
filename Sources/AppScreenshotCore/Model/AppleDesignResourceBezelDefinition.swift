@@ -19,6 +19,24 @@ struct AppleDesignResourceBezelDefinition {
     ///   - orientation: The device orientation (portrait or landscape).
     init(deviceModel: DeviceModel, orientation: DeviceOrientation) {
         switch deviceModel {
+        case .iPhoneDuoOuter:
+            switch orientation {
+            case .portrait:
+                imageSize = CGSize(width: 1574, height: 2194)
+                screenRect = CGRect(x: 88, y: 80, width: 1398, height: 2034)
+            case .landscape:
+                imageSize = CGSize(width: 2194, height: 1574)
+                screenRect = CGRect(x: 80, y: 88, width: 2034, height: 1398)
+            }
+        case .iPhoneDuoInner:
+            switch orientation {
+            case .portrait:
+                imageSize = CGSize(width: 2247, height: 3093)
+                screenRect = CGRect(x: 120, y: 120, width: 2007, height: 2853)
+            case .landscape:
+                imageSize = CGSize(width: 3093, height: 2247)
+                screenRect = CGRect(x: 120, y: 120, width: 2853, height: 2007)
+            }
         case .iPhone18ProMax, .iPhone17ProMax:
             switch orientation {
             case .portrait:
