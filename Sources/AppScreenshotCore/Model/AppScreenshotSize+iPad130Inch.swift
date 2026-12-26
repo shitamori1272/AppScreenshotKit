@@ -10,23 +10,24 @@ import Foundation
 extension AppScreenshotSize {
     // iPad 13.0インチ
     public static func iPad130Inch(
-        model: IPad130InchModel = .iPadPro13M4(),
-        size: IPad130InchModel.AppScreenshotSizeOption = .w2048h2732
+        model: IPad130InchModel = .iPadPro13M4()
     ) -> AppScreenshotSize {
-        AppScreenshotSize(
-            device: AppScreenshotDevice(
-                orientation: model.orientation,
-                color: model.color,
-                model: model.model
-            ),
-            size: size
-        )
+        AppScreenshotSize(iPad: model.device, legacySize: IPad130InchModel.AppScreenshotSizeOption.w2048h2732)
+    }
+
+    public static func iPad130Inch(
+        model: IPad130InchModel = .iPadPro13M4(),
+        size: IPad130InchModel.AppScreenshotSizeOption
+    ) -> AppScreenshotSize {
+        AppScreenshotSize(device: model.device, size: size)
     }
 
     public struct IPad130InchModel {
-        let orientation: DeviceOrientation
-        let color: DeviceColor
-        let model: DeviceModel
+        let device: AppScreenshotDevice
+
+        private init(orientation: DeviceOrientation, color: DeviceColor, model: DeviceModel) {
+            device = AppScreenshotDevice(orientation: orientation, color: color, model: model)
+        }
 
         public enum IPadPro13Color {
             case spaceGray
@@ -43,13 +44,33 @@ extension AppScreenshotSize {
         public enum AppScreenshotSizeOption: SizeOption {
             case w2048h2732
             case w2732h2048
+            case w2064h2752
+            case w2752h2064
+
+            static let legacySizes: [Self] = [.w2048h2732, .w2732h2048]
 
             var size: CGSize {
                 switch self {
                 case .w2048h2732: CGSize(width: 2048, height: 2732)
                 case .w2732h2048: CGSize(width: 2732, height: 2048)
+                case .w2064h2752: CGSize(width: 2064, height: 2752)
+                case .w2752h2064: CGSize(width: 2752, height: 2064)
                 }
             }
+        }
+
+        public static func iPadPro13M5(
+            color: IPadProM5Color = .spaceBlack,
+            orientation: DeviceOrientation = .portrait
+        ) -> IPad130InchModel {
+            Self(orientation: orientation, color: color.deviceColor, model: .iPadPro13M5)
+        }
+
+        public static func iPadAir13M4(
+            color: IPadAirM4Color = .starlight,
+            orientation: DeviceOrientation = .portrait
+        ) -> IPad130InchModel {
+            Self(orientation: orientation, color: color.deviceColor, model: .iPadAir13M4)
         }
 
         public static func iPadPro13M4(
@@ -98,18 +119,20 @@ extension AppScreenshotSize {
         allCases(
             of: .iPadPro13M4,
             color: IPad130InchModel.IPadPro13Color.self,
-            size: IPad130InchModel.AppScreenshotSizeOption.self
+            sizes: IPad130InchModel.AppScreenshotSizeOption.legacySizes
         )
     }
     static var iPadAir13M2All: [AppScreenshotSize] {
         allCases(
             of: .iPadAir13M2,
             color: IPad130InchModel.IPadAirColor.self,
-            size: IPad130InchModel.AppScreenshotSizeOption.self
+            sizes: IPad130InchModel.AppScreenshotSizeOption.legacySizes
         )
     }
 
     static var iPad130InchAll: [AppScreenshotSize] {
         iPadPro13M4All + iPadAir13M2All
+            + iPadCases(IPad130InchModel.iPadPro13M5, size: iPad130Inch(model:))
+            + iPadCases(IPad130InchModel.iPadAir13M4, size: iPad130Inch(model:))
     }
 }

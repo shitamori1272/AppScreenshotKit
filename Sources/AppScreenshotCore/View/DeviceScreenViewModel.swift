@@ -84,6 +84,9 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
             case .portrait: CGSize(width: 390, height: 844)
             case .landscape: CGSize(width: 844, height: 390)
             }
+        case .iPadPro11M5, .iPadPro13M5, .iPadAir11M4, .iPadAir13M4, .iPadA16, .iPadMiniA20Pro:
+            let pixels = appldeBezelDefinition.screenRect.size
+            return CGSize(width: pixels.width / 2, height: pixels.height / 2)
         case .iPadPro11M4:
             return switch orientation {
             case .portrait: CGSize(width: 834, height: 1194)
@@ -157,6 +160,8 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
             return EdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
         case .iPadMini:
             return EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0)
+        case .iPadPro11M5, .iPadPro13M5, .iPadAir11M4, .iPadAir13M4, .iPadA16, .iPadMiniA20Pro:
+            return EdgeInsets(top: 32, leading: 0, bottom: 20, trailing: 0)
         case .iPadPro13M4, .iPadPro11M4, .iPadAir13M2, .iPadAir11M2:
             return EdgeInsets(top: 24, leading: 0, bottom: 20, trailing: 0)
         }
