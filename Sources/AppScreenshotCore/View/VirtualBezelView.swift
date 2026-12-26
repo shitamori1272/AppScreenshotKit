@@ -21,6 +21,7 @@ struct VirtualBezelView<Content: View>: View {
                 ScreenContentView {
                     content
                 }
+                .clipShape(model.screenShape(insetBy: 0))
                 .background {
                     if let hinge = model.hingeRect {
                         Capsule()

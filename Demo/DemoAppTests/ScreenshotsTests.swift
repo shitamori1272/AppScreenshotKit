@@ -160,6 +160,7 @@ struct DuoDemo: View {
         let image = try #require(UIImage(data: data)?.cgImage)
         #expect(image.width == width)
         #expect(image.height == height)
+        try checkScreenEdges(image, name: name)
 
         if name.hasPrefix("iPhone_7_6_inch/") {
             let region = CGRect(x: width / 3, y: height / 3, width: width / 3, height: height / 3)
@@ -172,5 +173,35 @@ struct DuoDemo: View {
         let open = try #require(centers[base + ".png"])
         let folded = try #require(centers[base + "-PartiallyOpen.png"])
         #expect(open != folded, "The \(orientation) timer should move away from the fold.")
+    }
+}
+
+private func checkScreenEdges(_ image: CGImage, name: String) throws {
+    let w = image.width
+    let h = image.height
+    let context = try #require(
+        CGContext(
+            data: nil,
+            width: w,
+            height: h,
+            bitsPerComponent: 8,
+            bytesPerRow: w,
+            space: nil,
+            bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.alphaOnly.rawValue)
+        )
+    )
+    context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+    let alpha = try #require(context.makeImage()?.dataProvider?.data) as Data
+    let lines = [
+        (0..<w).map { alpha[h / 2 * w + $0] },
+        (0..<h).map { alpha[$0 * w + w / 2] },
+        (0..<h).map { alpha[$0 * w + $0 * w / h] },
+        (0..<h).map { alpha[$0 * w + w - 1 - $0 * w / h] },
+    ]
+    for line in lines {
+        let start = try #require(line.firstIndex(of: 255))
+        let end = try #require(line.lastIndex(of: 255))
+        #expect(line.first == 0 && line.last == 0, "The outside of \(name) should be transparent.")
+        #expect(line[start...end].allSatisfy { $0 == 255 }, "Background visible inside \(name)")
     }
 }

@@ -24,9 +24,12 @@ struct Bezel<Content: View>: View {
             .background {
                 GeometryReader { proxy in
                     let bezel = model.appldeBezelDefinition
+                    let screenBacking = model.screenShape(insetBy: -model.bezelWidth / 2)
                     ScreenContentView {
                         content
                     }
+                    .clipShape(screenBacking)
+                    .background(.black, in: screenBacking)
                     .scaleEffect(
                         CGSize(
                             width: proxy.size.width / model.deviceViewSize.width,
