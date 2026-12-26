@@ -2,7 +2,7 @@
 //  ScreenshotsTests.swift
 //  DemoAppTests
 //
-//  Verifies Material and iPhone Duo exports through a hosted UIApplication.
+//  Verifies Material, iPhone Duo, and iPad exports through a hosted UIApplication.
 //
 
 import AppScreenshotKit
@@ -173,6 +173,82 @@ struct DuoDemo: View {
         let open = try #require(centers[base + ".png"])
         let folded = try #require(centers[base + "-PartiallyOpen.png"])
         #expect(open != folded, "The \(orientation) timer should move away from the fold.")
+    }
+}
+
+@AppScreenshot(
+    .iPad110Inch(model: .iPadPro11M5(color: .spaceBlack)),
+    .iPad110Inch(model: .iPadPro11M5(color: .spaceBlack, orientation: .landscape)),
+    .iPad130Inch(model: .iPadPro13M5(color: .silver)),
+    .iPad130Inch(model: .iPadPro13M5(color: .silver, orientation: .landscape)),
+    .iPad110Inch(model: .iPadAir11M4(color: .purple)),
+    .iPad110Inch(model: .iPadAir11M4(color: .purple, orientation: .landscape)),
+    .iPad130Inch(model: .iPadAir13M4(color: .blue)),
+    .iPad130Inch(model: .iPadAir13M4(color: .blue, orientation: .landscape)),
+    .iPad110Inch(model: .iPadA16(color: .yellow)),
+    .iPad110Inch(model: .iPadA16(color: .yellow, orientation: .landscape)),
+    .iPad110Inch(model: .iPadMiniA20Pro(color: .midnight)),
+    .iPad110Inch(model: .iPadMiniA20Pro(color: .midnight, orientation: .landscape)),
+    options: .locale([Locale(identifier: "en_US")])
+)
+struct IPadDemo: View {
+    var body: some View {
+        DeviceView { ReadingWeek() }
+            .environment(\.colorScheme, .light)
+    }
+
+    private struct ReadingWeek: View {
+        var body: some View {
+            VStack(alignment: .leading, spacing: 32) {
+                Label("Reading journal", systemImage: "book.closed.fill")
+                    .font(.title2.bold())
+                Spacer()
+                Text("This week").font(.system(size: 56, weight: .bold, design: .rounded))
+                Text("4 h 35 min").font(.title.monospacedDigit())
+                HStack(alignment: .bottom, spacing: 16) {
+                    ForEach([32, 54, 26, 80, 21, 37, 25], id: \.self) { value in
+                        Capsule().fill(value == 80 ? Color.orange : Color.teal)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: CGFloat(value) * 3)
+                    }
+                }
+                .padding(32)
+                .background(.white, in: RoundedRectangle(cornerRadius: 36))
+                Spacer()
+                Label("7 days in a row", systemImage: "flame.fill").font(.title2.bold())
+            }
+            .padding(56)
+            .foregroundStyle(Color(red: 0.05, green: 0.23, blue: 0.25))
+            .background(Color(red: 0.90, green: 0.96, blue: 0.94))
+        }
+    }
+}
+
+@MainActor
+@Test func exportIPadDisplays() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let exporter = AppScreenshotExporter(option: .file(outputURL: directory))
+    let outputs = try exporter.export(IPadDemo.self)
+    let expected = [
+        ("iPad_11_inch/iPad Pro (M5) 11-IPadDemo-Space Black", 1668, 2420),
+        ("iPad_13_inch/iPad Pro (M5) 13-IPadDemo-Silver", 2064, 2752),
+        ("iPad_11_inch/iPad Air 11 (M4)-IPadDemo-Purple", 1640, 2360),
+        ("iPad_13_inch/iPad Air 13 (M4)-IPadDemo-Blue", 2048, 2732),
+        ("iPad_11_inch/iPad (A16)-IPadDemo-Yellow", 1640, 2360),
+        ("iPad_11_inch/iPad mini (A20 Pro)-IPadDemo-Midnight", 1512, 2316),
+    ]
+    #expect(outputs.count == expected.count * 2)
+    for (base, width, height) in expected {
+        for orientation in ["Portrait", "Landscape"] {
+            let name = "\(base)-\(orientation).png"
+            let data = try Data(contentsOf: directory.appending(path: "en_US/" + name))
+            Attachment.record(data, named: name.replacing("/", with: "-"))
+            let image = try #require(UIImage(data: data)?.cgImage)
+            #expect(image.width == (orientation == "Portrait" ? width : height))
+            #expect(image.height == (orientation == "Portrait" ? height : width))
+            try checkScreenEdges(image, name: name)
+        }
     }
 }
 
