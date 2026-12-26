@@ -23,9 +23,9 @@ struct Shell: ShellProtocol {
             case .unzip(let sketchURL, let unzipDirectory):
                 [
                     "unzip",
-                    "\"\(sketchURL.path(percentEncoded: false))\"",
+                    sketchURL.path,
                     "-d",
-                    unzipDirectory.path(),
+                    unzipDirectory.path,
                 ]
             case .detachDmg(let mountPointURL):
                 [
@@ -43,7 +43,6 @@ struct Shell: ShellProtocol {
                     "-readonly",
                     "-mountpoint",
                     mountPointURL.path,
-                    "-quiet",
                 ]
             }
         }
@@ -51,7 +50,7 @@ struct Shell: ShellProtocol {
         var input: String? {
             switch self {
             case .unzip, .detachDmg: nil
-            case .attachDmg: "yes"
+            case .attachDmg: "yes\n"
             }
         }
     }
@@ -59,18 +58,15 @@ struct Shell: ShellProtocol {
     @discardableResult
     func run(_ command: Command) throws -> String {
         #if os(macOS)
-            let args = command.arguments
             let input = command.input
 
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-            process.arguments = ["bash", "-c", args.joined(separator: " ")]
+            process.arguments = command.arguments
 
             let outputPipe = Pipe()
-            let errorPipe = Pipe()
-
             process.standardOutput = outputPipe
-            process.standardError = errorPipe
+            process.standardError = outputPipe
 
             if let input {
                 let inputPipe = Pipe()
@@ -79,23 +75,16 @@ struct Shell: ShellProtocol {
                 inputPipe.fileHandleForWriting.closeFile()
             }
 
-            print("Running command: \(args.joined(separator: " "))")
+            print("Running command: \(command.arguments.joined(separator: " "))")
             try process.run()
+            let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
 
+            let output = String(decoding: outputData, as: UTF8.self)
             guard process.terminationStatus == 0 else {
-                let errorData = errorPipe.fileHandleForReading.readDataToEndOfFile()
-                let errorString = String(decoding: errorData, as: UTF8.self)
-                let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-                let outputString = String(decoding: outputData, as: UTF8.self)
-                throw CLIError(
-                    message:
-                        "Command failed with \(process.terminationStatus):\n error: \(errorString)\n output: \(outputString)"
-                )
+                throw CLIError(message: "Command failed with \(process.terminationStatus):\n\(output)")
             }
-
-            let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-            return String(decoding: outputData, as: UTF8.self)
+            return output
         #else
             throw CLIError.unsupportedPlatform
         #endif

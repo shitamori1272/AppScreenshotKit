@@ -50,7 +50,7 @@ public class AppScreenshotExporter {
             let environment = output.environment
             let device = environment.device
             var screenshotName = String(describing: Content.self)
-            if device.model.isIPhoneDuo {
+            if device.model.isIPhoneDuo || device.model.usesNativeIPadCanvas {
                 screenshotName += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
                 if device.duoInnerPose == .partiallyOpen {
                     screenshotName += "-PartiallyOpen"
@@ -66,6 +66,10 @@ public class AppScreenshotExporter {
                 if let fileNameRule {
                     fileName = fileNameRule(environment)
                 } else {
+                    if device.model.usesNativeIPadCanvas {
+                        let model = device.model.rawValue.replacingOccurrences(of: "\"", with: "")
+                        screenshotName = "\(model)-\(screenshotName)"
+                    }
                     fileName = [
                         environment.locale.identifier,
                         "\(device.model.category.rawValue)_\(device.model.displayInch)_inch",

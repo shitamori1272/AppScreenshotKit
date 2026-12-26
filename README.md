@@ -164,6 +164,32 @@ Run [`exportDuoDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) in DemoApp o
 
 **Limitations of batch export.** The host OS controls hinge notifications, reserved regions, and `toolbarVerticalEdge`. Selecting `.partiallyOpen` does not create a system hinge region. With `NavigationStack`, the title and list can shift, and standard toolbar buttons can remain at the top or bottom or become hard to see. Check these screens on a Duo simulator if your screenshots rely on the system's vertical toolbar.
 
+For iPad, choose a model in its [App Store screenshot size class](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/). The following models use their native pixel dimensions by default. Landscape swaps width and height. Pass `size:` to choose a different canvas.
+
+| Model | Size class | Portrait pixels | Colors |
+| --- | --- | --- | --- |
+| `.iPadPro11M5()` | `.iPad110Inch` | 1668 × 2420 | `.spaceBlack`, `.silver` |
+| `.iPadPro13M5()` | `.iPad130Inch` | 2064 × 2752 | `.spaceBlack`, `.silver` |
+| `.iPadAir11M4()` | `.iPad110Inch` | 1640 × 2360 | `.starlight`, `.purple`, `.spaceGray`, `.blue` |
+| `.iPadAir13M4()` | `.iPad130Inch` | 2048 × 2732 | `.starlight`, `.purple`, `.spaceGray`, `.blue` |
+| `.iPadA16()` | `.iPad110Inch` | 1640 × 2360 | `.silver`, `.yellow`, `.blue`, `.pink` |
+| `.iPadMiniA20Pro()` | `.iPad110Inch` | 1512 × 2316 | `.midnight`, `.starlight` |
+
+```swift
+@AppScreenshot(
+    .iPad110Inch(model: .iPadPro11M5()),
+    .iPad130Inch(model: .iPadAir13M4(color: .blue, orientation: .landscape)),
+    .iPad110Inch(model: .iPadMiniA20Pro())
+)
+struct TabletScreenshot: View {
+    var body: some View { DeviceView { DemoAppView() } }
+}
+```
+
+The default filenames for these models include the model, color, and orientation. Calling `.iPad110Inch()` or `.iPad130Inch()` without a model still selects the M4 iPad Pro.
+
+Run [`exportIPadDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) on an iPhone simulator to export all six iPads in both orientations. The example uses full-screen iPad layouts. Check system navigation and window controls on the target simulator if your design depends on them.
+
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):

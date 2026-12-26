@@ -182,7 +182,7 @@ struct AppleDesignResourceBezelDefinition {
                 self.imageSize = CGSize(width: 2732, height: 1370)
                 self.screenRect = CGRect(x: 101, y: 100, width: 2531, height: 1170)
             }
-        case .iPadPro11M4:
+        case .iPadPro11M4, .iPadPro11M5:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 1880, height: 2640)
@@ -191,7 +191,7 @@ struct AppleDesignResourceBezelDefinition {
                 self.imageSize = CGSize(width: 2640, height: 1880)
                 self.screenRect = CGRect(x: 110, y: 106, width: 2420, height: 1668)
             }
-        case .iPadPro13M4:
+        case .iPadPro13M4, .iPadPro13M5:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 2300, height: 3000)
@@ -200,7 +200,7 @@ struct AppleDesignResourceBezelDefinition {
                 self.imageSize = CGSize(width: 3000, height: 2300)
                 self.screenRect = CGRect(x: 124, y: 118, width: 2752, height: 2064)
             }
-        case .iPadAir11M2:
+        case .iPadAir11M2, .iPadAir11M4:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 1900, height: 2620)
@@ -209,7 +209,7 @@ struct AppleDesignResourceBezelDefinition {
                 self.imageSize = CGSize(width: 2620, height: 1900)
                 self.screenRect = CGRect(x: 130, y: 130, width: 2360, height: 1640)
             }
-        case .iPadAir13M2:
+        case .iPadAir13M2, .iPadAir13M4:
             switch orientation {
             case .portrait:
                 self.imageSize = CGSize(width: 2300, height: 2980)
@@ -217,6 +217,24 @@ struct AppleDesignResourceBezelDefinition {
             case .landscape:
                 self.imageSize = CGSize(width: 2980, height: 2300)
                 self.screenRect = CGRect(x: 124, y: 126, width: 2732, height: 2048)
+            }
+        case .iPadA16:
+            switch orientation {
+            case .portrait:
+                imageSize = CGSize(width: 2040, height: 2760)
+                screenRect = CGRect(x: 200, y: 200, width: 1640, height: 2360)
+            case .landscape:
+                imageSize = CGSize(width: 2760, height: 2040)
+                screenRect = CGRect(x: 200, y: 200, width: 2360, height: 1640)
+            }
+        case .iPadMiniA20Pro:
+            switch orientation {
+            case .portrait:
+                imageSize = CGSize(width: 1772, height: 2576)
+                screenRect = CGRect(x: 130, y: 130, width: 1512, height: 2316)
+            case .landscape:
+                imageSize = CGSize(width: 2576, height: 1772)
+                screenRect = CGRect(x: 130, y: 130, width: 2316, height: 1512)
             }
         case .iPadMini:
             switch orientation {

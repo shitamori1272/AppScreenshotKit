@@ -29,6 +29,12 @@ public enum DeviceModel: String, Sendable {
     case iPhone15 = "iPhone 15"
     case iPhone14Pro = "iPhone 14 Pro"
     case iPhone14 = "iPhone 14"
+    case iPadPro11M5 = "iPad Pro (M5) 11\""
+    case iPadPro13M5 = "iPad Pro (M5) 13\""
+    case iPadAir11M4 = "iPad Air 11\" (M4)"
+    case iPadAir13M4 = "iPad Air 13\" (M4)"
+    case iPadA16 = "iPad (A16)"
+    case iPadMiniA20Pro = "iPad mini (A20 Pro)"
     case iPadPro11M4 = "iPad Pro 11 - M4"
     case iPadPro13M4 = "iPad Pro 13 - M4"
     case iPadAir11M2 = "iPad Air 11\" - M2"
@@ -36,10 +42,17 @@ public enum DeviceModel: String, Sendable {
     case iPad = "iPad"
     case iPadMini = "iPad mini"
 
+    package var usesNativeIPadCanvas: Bool {
+        switch self {
+        case .iPadPro11M5, .iPadPro13M5, .iPadAir11M4, .iPadAir13M4, .iPadA16, .iPadMiniA20Pro: true
+        default: false
+        }
+    }
+
     public var category: DeviceCategory {
         switch self {
         case .iPadPro11M4, .iPadPro13M4, .iPadAir11M2, .iPadAir13M2, .iPadMini, .iPad: .iPad
-        default: .iPhone
+        default: usesNativeIPadCanvas ? .iPad : .iPhone
         }
     }
 
@@ -55,8 +68,8 @@ public enum DeviceModel: String, Sendable {
         case .iPhone18Pro, .iPhone17Pro, .iPhone17, .iPhone16Pro, .iPhone16, .iPhone15Pro, .iPhone15, .iPhone14Pro:
             "6_3"
         case .iPhone14: "6_1"
-        case .iPadAir13M2, .iPadPro13M4: "13"
-        case .iPadAir11M2, .iPadPro11M4: "11"
+        case .iPadAir13M2, .iPadPro13M4, .iPadAir13M4, .iPadPro13M5: "13"
+        case .iPadAir11M2, .iPadPro11M4, .iPadAir11M4, .iPadPro11M5, .iPadA16, .iPadMiniA20Pro: "11"
         case .iPad, .iPadMini: "9_7"
         }
     }
