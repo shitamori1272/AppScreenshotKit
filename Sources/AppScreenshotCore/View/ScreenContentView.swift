@@ -103,7 +103,6 @@ struct ScreenContentView<Content: View>: View {
                     .padding(.bottom, 8)
             }
         }
-        .clipShape(model.screenShape(insetBy: 0))
     }
 }
 
