@@ -23,4 +23,7 @@ public struct AppScreenshotDevice: Sendable, Hashable, Equatable {
 
     /// The configured inner-display pose, or nil for other displays.
     public internal(set) var duoInnerPose: AppScreenshotSize.IPhoneDuoInnerPose?
+
+    /// Whether the screenshot size was configured without an iPad model.
+    package internal(set) var isDefaultIPad = false
 }

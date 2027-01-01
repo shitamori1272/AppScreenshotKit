@@ -90,6 +90,10 @@ public class AppScreenshotExporter {
     }
 }
 
+extension AppScreenshotDevice {
+    fileprivate var namesIPadModel: Bool { model.category == .iPad && !isDefaultIPad }
+}
+
 extension AppScreenshotExporter {
     /// The settings spelled out in a default file name.
     private enum FileNameDetail {
@@ -149,7 +153,7 @@ extension AppScreenshotExporter {
         let environment = output.environment
         let model = environment.device.model
         var screenshotName = screenshotName(for: output, contentName: contentName, detail: detail)
-        if detail != .standard || model.usesNativeIPadCanvas {
+        if detail != .standard || environment.device.namesIPadModel {
             let modelName = model.rawValue.replacingOccurrences(of: "\"", with: "")
             screenshotName = "\(modelName)-\(screenshotName)"
         }
@@ -168,7 +172,7 @@ extension AppScreenshotExporter {
         let environment = output.environment
         let device = environment.device
         var name = contentName
-        if detail != .standard || device.model.isIPhoneDuo || device.model.usesNativeIPadCanvas {
+        if detail != .standard || device.model.isIPhoneDuo || device.namesIPadModel {
             name += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
             if device.duoInnerPose == .partiallyOpen {
                 name += "-PartiallyOpen"

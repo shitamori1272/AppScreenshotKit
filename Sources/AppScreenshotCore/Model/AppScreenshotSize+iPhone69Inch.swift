@@ -70,31 +70,6 @@ extension AppScreenshotSize {
             case ultramarine
         }
 
-        /// Color options for iPhone 15 Pro Max.
-        public enum IPhone15ProMaxColor {
-            case blackTitanium
-            case whiteTitanium
-            case naturalTitanium
-            case blueTitanium
-        }
-
-        /// Color options for iPhone 15 Plus.
-        public enum IPhone15PlusColor {
-            case black
-            case blue
-            case green
-            case yellow
-            case pink
-        }
-
-        /// Color options for iPhone 14 Pro Max.
-        public enum IPhone14ProMaxColor {
-            case deepPurple
-            case gold
-            case silver
-            case spaceBlack
-        }
-
         /// Screenshot size options for 6.9-inch iPhone models.
         public enum AppScreenshotSizeOption: SizeOption {
             case w1260h2736
@@ -191,57 +166,6 @@ extension AppScreenshotSize {
                 model: .iPhone16Plus
             )
         }
-
-        /// Returns a configuration for iPhone 15 Pro Max.
-        ///
-        /// - Parameters:
-        ///   - color: The color option (default: blackTitanium).
-        ///   - orientation: The device orientation (default: portrait).
-        /// - Returns: An IPhone69InchModel for iPhone 15 Pro Max.
-        public static func iPhone15ProMax(
-            color: IPhone15ProMaxColor = .blackTitanium,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone69InchModel {
-            Self.init(
-                orientation: orientation,
-                color: color.deviceColor,
-                model: .iPhone15ProMax
-            )
-        }
-
-        /// Returns a configuration for iPhone 15 Plus.
-        ///
-        /// - Parameters:
-        ///   - color: The color option (default: black).
-        ///   - orientation: The device orientation (default: portrait).
-        /// - Returns: An IPhone69InchModel for iPhone 15 Plus.
-        public static func iPhone15Plus(
-            color: IPhone15PlusColor = .black,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone69InchModel {
-            Self.init(
-                orientation: orientation,
-                color: color.deviceColor,
-                model: .iPhone15Plus
-            )
-        }
-
-        /// Returns a configuration for iPhone 14 Pro Max.
-        ///
-        /// - Parameters:
-        ///   - color: The color option (default: spaceBlack).
-        ///   - orientation: The device orientation (default: portrait).
-        /// - Returns: An IPhone69InchModel for iPhone 14 Pro Max.
-        public static func iPhone14ProMax(
-            color: IPhone14ProMaxColor = .spaceBlack,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone69InchModel {
-            Self.init(
-                orientation: orientation,
-                color: color.deviceColor,
-                model: .iPhone14ProMax
-            )
-        }
     }
 }
 
@@ -277,29 +201,6 @@ extension AppScreenshotSize.IPhone69InchModel.IPhoneAirColor: DeviceColorConvert
     }
 }
 
-extension AppScreenshotSize.IPhone69InchModel.IPhone15ProMaxColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .blackTitanium: .blackTitanium  // Maps to "Black Titanium" in the PNG filename
-        case .whiteTitanium: .whiteTitanium  // Maps to "White Titanium" in the PNG filename
-        case .naturalTitanium: .naturalTitanium  // Maps to "Natural Titanium" in the PNG filename
-        case .blueTitanium: .blueTitanium  // Maps to "Blue Titanium" in the PNG filename
-        }
-    }
-}
-
-extension AppScreenshotSize.IPhone69InchModel.IPhone15PlusColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .black: .black  // Maps to "Black" in the PNG filename
-        case .blue: .blue  // Maps to "Blue" in the PNG filename
-        case .green: .green  // Maps to "Green" in the PNG filename
-        case .yellow: .yellow  // Maps to "Yellow" in the PNG filename
-        case .pink: .pink  // Maps to "Pink" in the PNG filename
-        }
-    }
-}
-
 extension AppScreenshotSize.IPhone69InchModel.IPhone16PlusColor: DeviceColorConvertable {
     var deviceColor: DeviceColor {
         switch self {
@@ -312,24 +213,10 @@ extension AppScreenshotSize.IPhone69InchModel.IPhone16PlusColor: DeviceColorConv
     }
 }
 
-extension AppScreenshotSize.IPhone69InchModel.IPhone14ProMaxColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .deepPurple: .deepPurple  // Maps to "Deep Purple" in the PNG filename
-        case .gold: .gold  // Maps to "Gold" in the PNG filename
-        case .silver: .silver  // Maps to "Silver" in the PNG filename
-        case .spaceBlack: .spaceBlack  // Maps to "Space Black" in the PNG filename
-        }
-    }
-}
-
 extension AppScreenshotSize.IPhone69InchModel.IPhone17ProMaxColor: CaseIterable {}
 extension AppScreenshotSize.IPhone69InchModel.IPhoneAirColor: CaseIterable {}
 extension AppScreenshotSize.IPhone69InchModel.IPhone16ProMaxColor: CaseIterable {}
 extension AppScreenshotSize.IPhone69InchModel.IPhone16PlusColor: CaseIterable {}
-extension AppScreenshotSize.IPhone69InchModel.IPhone15ProMaxColor: CaseIterable {}
-extension AppScreenshotSize.IPhone69InchModel.IPhone15PlusColor: CaseIterable {}
-extension AppScreenshotSize.IPhone69InchModel.IPhone14ProMaxColor: CaseIterable {}
 extension AppScreenshotSize.IPhone69InchModel.AppScreenshotSizeOption: CaseIterable {}
 
 extension AppScreenshotSize {
@@ -372,29 +259,7 @@ extension AppScreenshotSize {
             size: IPhone69InchModel.AppScreenshotSizeOption.self
         )
     }
-    static var iPhone15ProMaxAll: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone15ProMax,
-            color: IPhone69InchModel.IPhone15ProMaxColor.self,
-            size: IPhone69InchModel.AppScreenshotSizeOption.self
-        )
-    }
-    static var iPhone15PlusAll: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone15Plus,
-            color: IPhone69InchModel.IPhone15PlusColor.self,
-            size: IPhone69InchModel.AppScreenshotSizeOption.self
-        )
-    }
-    static var iPhone14ProMaxAll: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone14ProMax,
-            color: IPhone69InchModel.IPhone14ProMaxColor.self,
-            size: IPhone69InchModel.AppScreenshotSizeOption.self
-        )
-    }
     static var iPhone69InchAll: [AppScreenshotSize] {
         iPhone18ProMaxAll + iPhone17ProMaxAll + iPhoneAirAll + iPhone16ProMaxAll + iPhone16PlusAll
-            + iPhone15ProMaxAll + iPhone15PlusAll + iPhone14ProMaxAll
     }
 }

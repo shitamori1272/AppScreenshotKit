@@ -14,19 +14,11 @@ protocol ShellProtocol {
 
 struct Shell: ShellProtocol {
     enum Command {
-        case unzip(sketchURL: URL, unzipDirectory: URL)
         case detachDmg(mountPointURL: URL)
         case attachDmg(dmgURL: URL, mountPointURL: URL)
 
         var arguments: [String] {
             switch self {
-            case .unzip(let sketchURL, let unzipDirectory):
-                [
-                    "unzip",
-                    sketchURL.path,
-                    "-d",
-                    unzipDirectory.path,
-                ]
             case .detachDmg(let mountPointURL):
                 [
                     "hdiutil",
@@ -49,7 +41,7 @@ struct Shell: ShellProtocol {
 
         var input: String? {
             switch self {
-            case .unzip, .detachDmg: nil
+            case .detachDmg: nil
             case .attachDmg: "yes\n"
             }
         }

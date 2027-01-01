@@ -61,28 +61,6 @@ extension AppScreenshotSize {
             case ultramarine
         }
 
-        public enum IPhone15ProColor {
-            case blackTitanium
-            case blueTitanium
-            case naturalTitanium
-            case whiteTitanium
-        }
-
-        public enum IPhone15Color {
-            case black
-            case blue
-            case green
-            case yellow
-            case pink
-        }
-
-        public enum IPhone14ProColor {
-            case spaceBlack
-            case silver
-            case gold
-            case deepPurple
-        }
-
         public enum AppScreenshotSizeOption: SizeOption {
             case w1179h2556
             case w2556h1179
@@ -132,27 +110,6 @@ extension AppScreenshotSize {
             orientation: DeviceOrientation = .portrait
         ) -> IPhone63InchModel {
             Self.init(orientation: orientation, color: color.deviceColor, model: .iPhone16)
-        }
-
-        public static func iPhone15Pro(
-            color: IPhone15ProColor = .blackTitanium,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone63InchModel {
-            Self.init(orientation: orientation, color: color.deviceColor, model: .iPhone15Pro)
-        }
-
-        public static func iPhone15(
-            color: IPhone15Color = .black,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone63InchModel {
-            Self.init(orientation: orientation, color: color.deviceColor, model: .iPhone15)
-        }
-
-        public static func iPhone14Pro(
-            color: IPhone14ProColor = .spaceBlack,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPhone63InchModel {
-            Self.init(orientation: orientation, color: color.deviceColor, model: .iPhone14Pro)
         }
     }
 }
@@ -213,47 +170,10 @@ extension AppScreenshotSize.IPhone63InchModel.IPhone16Color: DeviceColorConverta
     }
 }
 
-extension AppScreenshotSize.IPhone63InchModel.IPhone15ProColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .blackTitanium: .blackTitanium  // Maps to "Black Titanium" in the PNG filename
-        case .blueTitanium: .blueTitanium  // Maps to "Blue Titanium" in the PNG filename
-        case .naturalTitanium: .naturalTitanium  // Maps to "Natural Titanium" in the PNG filename
-        case .whiteTitanium: .whiteTitanium  // Maps to "White Titanium" in the PNG filename
-        }
-    }
-}
-
-extension AppScreenshotSize.IPhone63InchModel.IPhone15Color: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .black: .black
-        case .blue: .blue
-        case .green: .green
-        case .yellow: .yellow
-        case .pink: .pink
-        }
-    }
-}
-
-extension AppScreenshotSize.IPhone63InchModel.IPhone14ProColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .spaceBlack: .spaceBlack
-        case .silver: .silver
-        case .gold: .gold
-        case .deepPurple: .deepPurple
-        }
-    }
-}
-
 extension AppScreenshotSize.IPhone63InchModel.IPhone17ProColor: CaseIterable {}
 extension AppScreenshotSize.IPhone63InchModel.IPhone17Color: CaseIterable {}
 extension AppScreenshotSize.IPhone63InchModel.IPhone16ProColor: CaseIterable {}
 extension AppScreenshotSize.IPhone63InchModel.IPhone16Color: CaseIterable {}
-extension AppScreenshotSize.IPhone63InchModel.IPhone15ProColor: CaseIterable {}
-extension AppScreenshotSize.IPhone63InchModel.IPhone15Color: CaseIterable {}
-extension AppScreenshotSize.IPhone63InchModel.IPhone14ProColor: CaseIterable {}
 extension AppScreenshotSize.IPhone63InchModel.AppScreenshotSizeOption: CaseIterable {}
 
 extension AppScreenshotSize {
@@ -294,29 +214,7 @@ extension AppScreenshotSize {
             size: IPhone63InchModel.AppScreenshotSizeOption.self
         )
     }
-    static var iPhone15ProAll: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone15Pro,
-            color: IPhone63InchModel.IPhone15ProColor.self,
-            size: IPhone63InchModel.AppScreenshotSizeOption.self
-        )
-    }
-    static var iPhone15All: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone15,
-            color: IPhone63InchModel.IPhone15Color.self,
-            size: IPhone63InchModel.AppScreenshotSizeOption.self
-        )
-    }
-    static var iPhone14ProAll: [AppScreenshotSize] {
-        allCases(
-            of: .iPhone14Pro,
-            color: IPhone63InchModel.IPhone14ProColor.self,
-            size: IPhone63InchModel.AppScreenshotSizeOption.self
-        )
-    }
     static var iPhone63InchAll: [AppScreenshotSize] {
         iPhone18ProAll + iPhone17ProAll + iPhone17All + iPhone16ProAll + iPhone16All
-            + iPhone15ProAll + iPhone15All + iPhone14ProAll
     }
 }

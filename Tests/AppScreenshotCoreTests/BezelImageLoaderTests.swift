@@ -34,7 +34,7 @@ final class BezelImageLoaderTests {
     private static let expectedFileName = "iPhone 16 Pro Max - Black - Portrait.png"
 
     /// Bezel images are downloaded into a nested directory tree such as
-    /// `<base>/Bezels/Apple-Sketch-Library-Product-Bezels/<filename>.png`.
+    /// `<base>/Bezels/Bezel-iPhone-16/<filename>.png`.
     /// Recreate that nesting to make sure the loader walks subdirectories.
     @discardableResult
     private func writeBezelFile(
@@ -44,7 +44,7 @@ final class BezelImageLoaderTests {
     ) throws -> URL {
         let nestedDirectory = baseDirectory
             .appending(path: "Bezels")
-            .appending(path: "Apple-Sketch-Library-Product-Bezels")
+            .appending(path: "Bezel-iPhone-16")
         try FileManager.default.createDirectory(
             at: nestedDirectory,
             withIntermediateDirectories: true

@@ -20,8 +20,8 @@ struct DefaultFileNameTests {
     @Test func modelsInTheSameSizeClass() throws {
         #expect(
             try exportedPaths(ModelBatch.self) == [
-                "en_US/iPad_11_inch/iPad Air 11 - M2-ModelBatch-Blue-Portrait.png",
-                "en_US/iPad_11_inch/iPad Pro 11 - M4-ModelBatch-Silver-Portrait.png",
+                "en_US/iPad_11_inch/iPad Air 11 (M4)-ModelBatch-Blue-Portrait.png",
+                "en_US/iPad_11_inch/iPad Pro (M5) 11-ModelBatch-Silver-Portrait.png",
                 "en_US/iPhone_6_3_inch/iPhone 16-ModelBatch-Black-Portrait.png",
                 "en_US/iPhone_6_3_inch/iPhone 17-ModelBatch-Black-Portrait.png",
                 "en_US/iPhone_6_9_inch/ModelBatch.png",
@@ -161,7 +161,7 @@ struct DefaultFileNameTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let models: [DeviceModel] = [
             .iPhone18Pro, .iPhone17, .iPhone16, .iPhone16ProMax,
-            .iPadPro11M5, .iPadAir11M4, .iPadPro11M4, .iPadAir11M2,
+            .iPadPro11M5, .iPadAir11M4,
         ]
         let duoDisplays = ["Outer Closed", "Inner Open"]
         for color in DeviceColor.allCases {
@@ -217,8 +217,8 @@ private struct ColorBatch: View {
     .iPhone63Inch(model: .iPhone17(color: .black)),
     .iPhone63Inch(model: .iPhone16(color: .black)),
     .iPhone69Inch(model: .iPhone16ProMax()),
-    .iPad110Inch(model: .iPadPro11M4(color: .silver)),
-    .iPad110Inch(model: .iPadAir11M2(color: .blue)),
+    .iPad110Inch(model: .iPadPro11M5(color: .silver)),
+    .iPad110Inch(model: .iPadAir11M4(color: .blue)),
     options: .locale([Locale(identifier: "en_US")])
 )
 private struct ModelBatch: View {
@@ -249,7 +249,7 @@ private struct TileBatch: View {
 
 @AppScreenshot(
     .iPhone63Inch(model: .iPhone18Pro(color: .black)),
-    .iPad110Inch(model: .iPadPro11M4(color: .silver)),
+    .iPad110Inch(),
     .iPad110Inch(model: .iPadAir11M4(color: .blue)),
     .iPhoneDuoOuter(),
     .iPhoneDuoInner(),
