@@ -45,14 +45,16 @@ public class AppScreenshotExporter {
         )
 
         let contentName = String(describing: Content.self)
-        let defaultFileNames = defaultFileNames(for: outputs, contentName: contentName)
 
-        for (output, defaultFileName) in zip(outputs, defaultFileNames) {
-            let environment = output.environment
-
-            switch option.option {
-            case .file(let parent, let fileNameRule, _):
-                let fileName = fileNameRule?(environment) ?? defaultFileName
+        switch option.option {
+        case .file(let parent, let fileNameRule, _):
+            let fileNames =
+                if let fileNameRule {
+                    customFileNames(for: outputs, rule: fileNameRule)
+                } else {
+                    defaultFileNames(for: outputs, contentName: contentName)
+                }
+            for (output, fileName) in zip(outputs, fileNames) {
                 let fileURL = parent.appendingPathComponent(
                     fileName + "." + output.imageFormat.fileExtension
                 )
@@ -61,8 +63,11 @@ public class AppScreenshotExporter {
                     withIntermediateDirectories: true
                 )
                 try output.imageData.write(to: fileURL)
-            #if canImport(XCTest)
-                case .attachment(let testCase, let fileNameRule, _):
+            }
+        #if canImport(XCTest)
+            case .attachment(let testCase, let fileNameRule, _):
+                for output in outputs {
+                    let environment = output.environment
                     let fileName: String
                     if let fileNameRule {
                         fileName = fileNameRule(environment)
@@ -78,8 +83,8 @@ public class AppScreenshotExporter {
                     )
                     attachment.lifetime = .keepAlways
                     testCase.add(attachment)
-            #endif
-            }
+                }
+        #endif
         }
         return outputs
     }
@@ -91,6 +96,25 @@ extension AppScreenshotExporter {
         case standard
         case device
         case deviceAndSize
+    }
+
+    /// Returns the file name from a custom rule for each output, without the file extension.
+    ///
+    /// The rule isn't told which tile it names, so tiles that would share a name get their index as a suffix.
+    /// A rule that already tells the tiles apart, such as one that counts its calls, is used as is.
+    private func customFileNames(
+        for outputs: [AppScreenshotOutput],
+        rule: (AppScreenshotEnvironment) -> String
+    ) -> [String] {
+        var fileNames = outputs.map { rule($0.environment) }
+        // The tiles of one screenshot are consecutive, so this groups them by the position of the first tile.
+        for indices in Dictionary(grouping: outputs.indices, by: { $0 - outputs[$0].count }).values
+        where Set(indices.map { fileNames[$0] }).count < indices.count {
+            for index in indices {
+                fileNames[index] += "-\(outputs[index].count)"
+            }
+        }
+        return fileNames
     }
 
     /// Returns the default file name for each output, without the file extension.
@@ -188,6 +212,7 @@ extension AppScreenshotExporter {
         ///
         /// - Parameter outputURL: The parent directory URL for output files.
         /// - Parameter fileNameRule: Optional closure to customize file names.
+        ///   Tiles that would share a name get a `-0`, `-1`, … suffix.
         /// - Parameter imageFormat: The image format to render.
         /// - Returns: An ExportOption configured for file output.
         public static func file(

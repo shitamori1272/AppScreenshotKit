@@ -94,6 +94,33 @@ struct DefaultFileNameTests {
         )
     }
 
+    @Test func customRuleKeepsEveryTile() throws {
+        let files = try exportedFiles(TileBatch.self) { environment in
+            "custom/\(environment.locale.identifier)_\(environment.device.color.rawValue)"
+        }
+        #expect(
+            files.keys.sorted() == [
+                "custom/en_US_Black-0.png",
+                "custom/en_US_Black-1.png",
+                "custom/en_US_Silver-0.png",
+                "custom/en_US_Silver-1.png",
+                "custom/ja_JP_Black-0.png",
+                "custom/ja_JP_Black-1.png",
+                "custom/ja_JP_Silver-0.png",
+                "custom/ja_JP_Silver-1.png",
+            ]
+        )
+    }
+
+    @Test func customRuleThatTellsTilesApartIsUsedAsIs() throws {
+        var callCount = 0
+        let files = try exportedFiles(TileBatch.self) { _ in
+            callCount += 1
+            return "custom/\(callCount)"
+        }
+        #expect(files.keys.sorted() == (1...8).map { "custom/\($0).png" })
+    }
+
     /// Exports the content and checks that every image was saved to its own file.
     private func exportedPaths<Content: AppScreenshot>(_ content: Content.Type) throws -> [String] {
         try exportedFiles(content).keys.sorted()
