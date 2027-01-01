@@ -112,6 +112,20 @@ struct DefaultFileNameTests {
         )
     }
 
+    @Test func customRuleKeepsEveryTileOfDefaultAndNamedIPads() throws {
+        let files = try exportedFiles(IPadTileBatch.self) { environment in
+            "custom/\(Int(environment.screenshotSize.width))x\(Int(environment.screenshotSize.height))"
+        }
+        #expect(
+            files.keys.sorted() == [
+                "custom/1668x2388-0.png",
+                "custom/1668x2388-1.png",
+                "custom/1668x2420-0.png",
+                "custom/1668x2420-1.png",
+            ]
+        )
+    }
+
     @Test func customRuleThatTellsTilesApartIsUsedAsIs() throws {
         var callCount = 0
         let files = try exportedFiles(TileBatch.self) { _ in
@@ -244,6 +258,16 @@ private struct SizeBatch: View {
     .locale([Locale(identifier: "en_US"), Locale(identifier: "ja_JP")])
 )
 private struct TileBatch: View {
+    var body: some View { SettingsView() }
+}
+
+@AppScreenshot(
+    .iPad110Inch(),
+    .iPad110Inch(model: .iPadPro11M5()),
+    options: .tiles(2),
+    .locale([Locale(identifier: "en_US")])
+)
+private struct IPadTileBatch: View {
     var body: some View { SettingsView() }
 }
 
