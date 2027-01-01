@@ -15,9 +15,7 @@ public enum DeviceColor: String, CaseIterable, Sendable {
     case blue = "Blue"
     case pink = "Pink"
     case yellow = "Yellow"
-    case green = "Green"
     case purple = "Purple"
-    case red = "Red"
     case teal = "Teal"
     case ultramarine = "Ultramarine"
     case lavender = "Lavender"
@@ -31,10 +29,7 @@ public enum DeviceColor: String, CaseIterable, Sendable {
     case whiteTitanium = "White Titanium"
     case naturalTitanium = "Natural Titanium"
     case desertTitanium = "Desert Titanium"
-    case blueTitanium = "Blue Titanium"
     case spaceBlack = "Space Black"
-    case gold = "Gold"
-    case deepPurple = "Deep Purple"
     case midnight = "Midnight"
     case skyBlue = "Sky Blue"
     case lightGold = "Light Gold"
@@ -44,7 +39,6 @@ public enum DeviceColor: String, CaseIterable, Sendable {
     case silver = "Silver"
     case spaceGray = "Space Gray"
     case starlight = "Starlight"
-    case stardust = "Stardust"
 }
 
 protocol DeviceColorConvertable {

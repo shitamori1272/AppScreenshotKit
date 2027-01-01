@@ -61,8 +61,6 @@ struct DMGHandlerTests {
             case .detachDmg(let mountPoint):
                 detachCalled = true
                 #expect(mountPoint.path == self.mountPoint.path)
-            default:
-                throw CLIError(message: "Unexpected command")
             }
             return ""
         }

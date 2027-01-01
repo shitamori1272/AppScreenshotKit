@@ -13,21 +13,16 @@ struct BezelImageDownloader {
     let fileManager: FileManagerProtocol
     let outputDirectoryURL: URL
     let tempDirectoryURL: URL
-    let rssHandler: RSSHandlerProtocol
     let dmgHandler: DMGHandlerProtocol
-    let shell: ShellProtocol
     let urlSession: URLSessionProtocol
-    let additionalDMGURLs: [URL]
+    let dmgURLs: [URL]
 
     init(
-        rssURL: URL,
+        dmgURLs: [URL],
         outputDirectoryURL: URL?,
         fileManager: FileManagerProtocol = FileManager.default,
-        rssHandler: ((URL) -> RSSHandlerProtocol) = { RSSHandler(rssURL: $0) },
         dmgHandler: ((URL) -> DMGHandlerProtocol) = { DMGHandler(mountPointURL: $0) },
-        shell: (() -> ShellProtocol) = { Shell() },
-        urlSession: URLSessionProtocol = URLSession.shared,
-        additionalDMGURLs: [URL] = []
+        urlSession: URLSessionProtocol = URLSession.shared
     ) {
         self.fileManager = fileManager
         self.outputDirectoryURL =
@@ -41,11 +36,9 @@ struct BezelImageDownloader {
             "\(packageDomain)-\(UUID().uuidString)"
         )
 
-        self.rssHandler = rssHandler(rssURL)
         self.dmgHandler = dmgHandler(tempDirectoryURL.appendingPathComponent("BezelImageTmp"))
-        self.shell = shell()
         self.urlSession = urlSession
-        self.additionalDMGURLs = additionalDMGURLs
+        self.dmgURLs = dmgURLs
     }
 
     func execute() async throws {
@@ -63,66 +56,75 @@ struct BezelImageDownloader {
         defer { try? fileManager.removeItem(at: replacementDirectoryURL) }
         let stagingURL = replacementDirectoryURL.appending(path: "Bezels")
 
-        print("Fetching RSS \(rssHandler.rssURL)...")
-        let rssContent = try await rssHandler.fetch()
-        let dmgLinkURL = rssContent.dmgLinkURL
-
-        print("Downloading \(dmgLinkURL)...")
-        let downloadedDMGURL = try await downloadDMG(url: dmgLinkURL)
-        defer { try? fileManager.removeItem(at: downloadedDMGURL) }
-
-        let primaryDestinationURL = destinationDirectory(for: dmgLinkURL, under: stagingURL)
-        try fileManager.createDirectory(at: primaryDestinationURL, withIntermediateDirectories: true)
-
-        try dmgHandler.mount(dmgURL: downloadedDMGURL) { contentURLs in
-            for contentURL in contentURLs {
-                if contentURL.pathExtension.lowercased() == "sketch" {
-                    try savePNGsFromSketch(
-                        sketchURL: contentURL,
-                        destinationBaseURL: primaryDestinationURL
-                    )
-                } else if contentURL.lastPathComponent == "PNG" {
-                    try savePNGsFromResourceDirectory(
-                        resourceDirectoryURL: contentURL,
-                        destinationBaseURL: primaryDestinationURL
-                    )
-                }
+        var unavailableURLs: [URL] = []
+        for dmgURL in dmgURLs {
+            print("Downloading \(dmgURL)...")
+            let downloadedDMGURL: URL
+            do {
+                downloadedDMGURL = try await downloadDMG(url: dmgURL)
+            } catch let error as HTTPError where error.isUnavailable {
+                unavailableURLs.append(dmgURL)
+                continue
             }
-        }
-        try requirePNGs(in: primaryDestinationURL, from: dmgLinkURL)
+            defer { try? fileManager.removeItem(at: downloadedDMGURL) }
 
-        for additionalDMGURL in additionalDMGURLs {
-            print("Downloading additional resource \(additionalDMGURL)...")
-            let downloadedAdditionalDMGURL = try await downloadDMG(url: additionalDMGURL)
-            defer { try? fileManager.removeItem(at: downloadedAdditionalDMGURL) }
+            let destinationURL = destinationDirectory(for: dmgURL, under: stagingURL)
+            try fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true)
 
-            let additionalDestinationURL = destinationDirectory(for: additionalDMGURL, under: stagingURL)
-            try fileManager.createDirectory(at: additionalDestinationURL, withIntermediateDirectories: true)
-
-            try dmgHandler.mount(dmgURL: downloadedAdditionalDMGURL) { contentURLs in
+            try dmgHandler.mount(dmgURL: downloadedDMGURL) { contentURLs in
                 for contentURL in contentURLs where contentURL.lastPathComponent == "PNG" {
                     try savePNGsFromResourceDirectory(
                         resourceDirectoryURL: contentURL,
-                        destinationBaseURL: additionalDestinationURL
+                        destinationBaseURL: destinationURL
                     )
                 }
             }
-            try requirePNGs(in: additionalDestinationURL, from: additionalDMGURL)
+            guard !pngURLs(in: destinationURL).isEmpty else {
+                throw CLIError(message: "No PNG bezels found in \(dmgURL).")
+            }
         }
 
+        guard unavailableURLs.count < dmgURLs.count else {
+            throw CLIError(message: "Apple no longer offers any of the bezel downloads.")
+        }
+
+        try keepExistingBezels(in: stagingURL)
         try installBezels(from: stagingURL)
+
+        if !unavailableURLs.isEmpty {
+            print(
+                """
+                warning: Apple no longer offers these downloads. Frames you already had were kept; \
+                otherwise, exports that need them will fail:
+                \(unavailableURLs.map { "  \($0)" }.joined(separator: "\n"))
+                """
+            )
+        }
     }
 
-    private func requirePNGs(in directoryURL: URL, from dmgURL: URL) throws {
-        let enumerator = fileManager.enumerator(at: directoryURL, includingPropertiesForKeys: nil, options: [])
-        while let fileURL = enumerator?.nextObject() as? URL {
-            if fileURL.pathExtension.lowercased() == "png" { return }
+    /// Adds the installed frames that were not downloaded this time, because Apple may have withdrawn them for good.
+    private func keepExistingBezels(in stagingURL: URL) throws {
+        let downloadedNames = Set(pngURLs(in: stagingURL).map(\.lastPathComponent))
+        guard fileManager.fileExists(atPath: bezelsURL.path) else { return }
+
+        for folderName in try fileManager.contentsOfDirectory(atPath: bezelsURL.path) {
+            let destinationURL = stagingURL.appending(path: folderName)
+            if fileManager.fileExists(atPath: destinationURL.path) { continue }
+            try fileManager.copyItem(at: bezelsURL.appending(path: folderName), to: destinationURL)
+            // The loader searches by file name, so an old copy could hide the downloaded one.
+            for pngURL in pngURLs(in: destinationURL) where downloadedNames.contains(pngURL.lastPathComponent) {
+                try fileManager.removeItem(at: pngURL)
+            }
         }
-        throw CLIError(message: "No PNG bezels found in \(dmgURL).")
+    }
+
+    private func pngURLs(in directoryURL: URL) -> [URL] {
+        let enumerator = fileManager.enumerator(at: directoryURL, includingPropertiesForKeys: nil, options: [])
+        let fileURLs = enumerator?.allObjects as? [URL] ?? []
+        return fileURLs.filter { $0.pathExtension.lowercased() == "png" }
     }
 
     private func installBezels(from stagingURL: URL) throws {
-        let bezelsURL = outputDirectoryURL.appending(path: "AppleDesignResource/Bezels")
         if fileManager.fileExists(atPath: bezelsURL.path) {
             _ = try fileManager.replaceItemAt(bezelsURL, withItemAt: stagingURL, backupItemName: nil, options: [])
         } else {
@@ -135,43 +137,13 @@ struct BezelImageDownloader {
         print("Installed bezels in \(bezelsURL.path)")
     }
 
+    private var bezelsURL: URL {
+        outputDirectoryURL.appending(path: "AppleDesignResource/Bezels")
+    }
+
     private func destinationDirectory(for dmgURL: URL, under root: URL) -> URL {
         let folderName = dmgURL.deletingPathExtension().lastPathComponent
         return root.appending(path: folderName)
-    }
-
-    func savePNGsFromSketch(sketchURL: URL, destinationBaseURL: URL) throws {
-        let unzipDirectory = tempDirectoryURL.appendingPathComponent("sketch_unzip")
-        if fileManager.fileExists(atPath: unzipDirectory.path) {
-            try fileManager.removeItem(at: unzipDirectory)
-        }
-        try fileManager.createDirectory(at: unzipDirectory, withIntermediateDirectories: true)
-        defer { try? fileManager.removeItem(at: unzipDirectory) }
-
-        try shell.run(.unzip(sketchURL: sketchURL, unzipDirectory: unzipDirectory))
-
-        let pagesDirectory = unzipDirectory.appendingPathComponent("pages")
-        let pageURLs = try fileManager.contentsOfDirectory(atPath: pagesDirectory.path())
-            .map { pagesDirectory.appendingPathComponent($0) }
-
-        for pageURL in pageURLs {
-            let pageData = try Data(contentsOf: pageURL)
-            let page = try JSONDecoder().decode(SketchPage.self, from: pageData)
-            let imageNameMap = try page.imageNameMap()
-            for (layerName, imagePath) in imageNameMap {
-                let destinationURL = destinationBaseURL.appending(component: layerName).appendingPathExtension("png")
-                if !fileManager.fileExists(atPath: destinationURL.deletingLastPathComponent().path) {
-                    try fileManager.createDirectory(
-                        at: destinationURL.deletingLastPathComponent(),
-                        withIntermediateDirectories: true
-                    )
-                }
-                try fileManager.copyItem(
-                    at: unzipDirectory.appending(component: imagePath),
-                    to: destinationURL
-                )
-            }
-        }
     }
 
     func savePNGsFromResourceDirectory(resourceDirectoryURL: URL, destinationBaseURL: URL) throws {

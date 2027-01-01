@@ -41,17 +41,6 @@ struct BezelImageLoader {
             return ["iPhone Duo - \(device.color.rawValue) - \(pose) \(device.orientation.rawValue).png"]
         default: break
         }
-        let defaultDeviceName = device.model.rawValue
-
-        let candidates =
-            switch device.model {
-            case .iPadPro11M4: ["iPad Pro 11(M4)"]
-            case .iPadPro13M4: ["iPad Pro 13 (M4)"]
-            case .iPadAir11M2: ["iPad Air 11 (M2)"]
-            case .iPadAir13M2: ["iPad Air 13 (M2)"]
-            default: []
-            }
-        return ([defaultDeviceName] + candidates)
-            .map { "\($0) - \(device.color.rawValue) - \(device.orientation.rawValue).png" }
+        return ["\(device.model.rawValue) - \(device.color.rawValue) - \(device.orientation.rawValue).png"]
     }
 }

@@ -79,23 +79,23 @@ struct IPadTests {
             }
         }
 
-        let sizes = AppScreenshotSize.all.filter { $0.device.model.usesNativeIPadCanvas }
+        let sizes = AppScreenshotSize.all.filter { $0.device.model.category == .iPad }
         let data = try sizes.map { try BezelImageLoader().imageData($0.device, resourceBaseURL: directory) }
         #expect(data.count == expected.count)
         #expect(Set(data) == expected)
     }
 
-    @Test func existingDefaultsAndExplicitSizes() {
+    @Test func defaultModelKeepsItsCanvas() {
         let eleven = AppScreenshotSize.iPad110Inch()
         let thirteen = AppScreenshotSize.iPad130Inch()
-        #expect(eleven.device.model == .iPadPro11M4)
+        #expect(eleven.device.model == .iPadPro11M5)
         #expect(eleven.size.size == CGSize(width: 1668, height: 2388))
-        #expect(thirteen.device.model == .iPadPro13M4)
+        #expect(thirteen.device.model == .iPadPro13M5)
         #expect(thirteen.size.size == CGSize(width: 2048, height: 2732))
-        #expect(AppScreenshotSize.iPadPro11M4All.count == 16)
-        #expect(AppScreenshotSize.iPadAir11M2All.count == 32)
-        #expect(AppScreenshotSize.iPadPro13M4All.count == 8)
-        #expect(AppScreenshotSize.iPadAir13M2All.count == 16)
+        #expect(AppScreenshotSize.iPad110Inch(size: .w2388h1668).size.size == CGSize(width: 2388, height: 1668))
+    }
+
+    @Test func explicitSizeOverridesTheNativeCanvas() {
         let override = AppScreenshotSize.iPad110Inch(model: .iPadMiniA20Pro(), size: .w1668h2420)
         #expect(override.size.size == CGSize(width: 1668, height: 2420))
         #expect(override.device.screenSize == CGSize(width: 756, height: 1158))

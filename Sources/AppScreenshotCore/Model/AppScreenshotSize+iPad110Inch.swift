@@ -10,16 +10,26 @@ import Foundation
 extension AppScreenshotSize {
     // iPad 11.0インチ
     public static func iPad110Inch(
-        model: IPad110InchModel = .iPadPro11M4()
+        model: IPad110InchModel
     ) -> AppScreenshotSize {
-        AppScreenshotSize(iPad: model.device, legacySize: IPad110InchModel.AppScreenshotSizeOption.w1668h2388)
+        AppScreenshotSize(iPad: model.device)
     }
 
     public static func iPad110Inch(
-        model: IPad110InchModel = .iPadPro11M4(),
+        model: IPad110InchModel,
         size: IPad110InchModel.AppScreenshotSizeOption
     ) -> AppScreenshotSize {
         AppScreenshotSize(device: model.device, size: size)
+    }
+
+    /// Uses iPad Pro (M5). The canvas and file name differ from `.iPadPro11M5()` because
+    /// they are kept from the earlier default model, so existing exports don't change size or path.
+    public static func iPad110Inch(
+        size: IPad110InchModel.AppScreenshotSizeOption = .w1668h2388
+    ) -> AppScreenshotSize {
+        var device = IPad110InchModel.iPadPro11M5().device
+        device.isDefaultIPad = true
+        return AppScreenshotSize(device: device, size: size)
     }
 
     public struct IPad110InchModel {
@@ -27,18 +37,6 @@ extension AppScreenshotSize {
 
         private init(orientation: DeviceOrientation, color: DeviceColor, model: DeviceModel) {
             device = AppScreenshotDevice(orientation: orientation, color: color, model: model)
-        }
-
-        public enum IPadPro11Color {
-            case spaceGray
-            case silver
-        }
-
-        public enum IPadAirColor {
-            case stardust
-            case spaceGray
-            case blue
-            case purple
         }
 
         public enum AppScreenshotSizeOption: SizeOption {
@@ -50,8 +48,6 @@ extension AppScreenshotSize {
             case w2420h1668
             case w1512h2316
             case w2316h1512
-
-            static let legacySizes: [Self] = [.w1668h2388, .w2388h1668, .w1640h2360, .w2360h1640]
 
             var size: CGSize {
                 switch self {
@@ -94,65 +90,14 @@ extension AppScreenshotSize {
         ) -> IPad110InchModel {
             Self(orientation: orientation, color: color.deviceColor, model: .iPadMiniA20Pro)
         }
-
-        public static func iPadPro11M4(
-            color: IPadPro11Color = .spaceGray,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPad110InchModel {
-            Self.init(orientation: orientation, color: color.deviceColor, model: .iPadPro11M4)
-        }
-
-        public static func iPadAir11M2(
-            color: IPadAirColor = .stardust,
-            orientation: DeviceOrientation = .portrait
-        ) -> IPad110InchModel {
-            Self.init(orientation: orientation, color: color.deviceColor, model: .iPadAir11M2)
-        }
     }
 }
 
-extension AppScreenshotSize.IPad110InchModel.IPadPro11Color: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .spaceGray: .spaceGray
-        case .silver: .silver
-        }
-    }
-}
-
-extension AppScreenshotSize.IPad110InchModel.IPadAirColor: DeviceColorConvertable {
-    var deviceColor: DeviceColor {
-        switch self {
-        case .stardust: .stardust
-        case .spaceGray: .spaceGray
-        case .blue: .blue
-        case .purple: .purple
-        }
-    }
-}
-
-extension AppScreenshotSize.IPad110InchModel.IPadPro11Color: CaseIterable {}
-extension AppScreenshotSize.IPad110InchModel.IPadAirColor: CaseIterable {}
 extension AppScreenshotSize.IPad110InchModel.AppScreenshotSizeOption: CaseIterable {}
 
 extension AppScreenshotSize {
-    static var iPadPro11M4All: [AppScreenshotSize] {
-        allCases(
-            of: .iPadPro11M4,
-            color: IPad110InchModel.IPadPro11Color.self,
-            sizes: IPad110InchModel.AppScreenshotSizeOption.legacySizes
-        )
-    }
-    static var iPadAir11M2All: [AppScreenshotSize] {
-        allCases(
-            of: .iPadAir11M2,
-            color: IPad110InchModel.IPadAirColor.self,
-            sizes: IPad110InchModel.AppScreenshotSizeOption.legacySizes
-        )
-    }
     static var iPad110InchAll: [AppScreenshotSize] {
-        iPadPro11M4All + iPadAir11M2All
-            + iPadCases(IPad110InchModel.iPadPro11M5, size: iPad110Inch(model:))
+        iPadCases(IPad110InchModel.iPadPro11M5, size: iPad110Inch(model:))
             + iPadCases(IPad110InchModel.iPadAir11M4, size: iPad110Inch(model:))
             + iPadCases(IPad110InchModel.iPadA16, size: iPad110Inch(model:))
             + iPadCases(IPad110InchModel.iPadMiniA20Pro, size: iPad110Inch(model:))

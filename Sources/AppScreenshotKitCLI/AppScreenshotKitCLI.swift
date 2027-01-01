@@ -8,8 +8,9 @@ struct AppScreenshotKitCLI {
         let command = try ArgumentsParser.parse(CommandLine.arguments)
         switch command.subcommand {
         case .downloadBezelImage:
-            let rssURL = URL(string: "https://developer.apple.com/design/downloads/sketch-bezels.rss")!
-            let additionalDMGURLs = [
+            // Listed at https://developer.apple.com/design/resources/#product-bezels
+            let dmgURLs = [
+                URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-16.dmg")!,
                 URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-17.dmg")!,
                 URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-18.dmg")!,
                 URL(string: "https://devimages-cdn.apple.com/design/resources/download/Bezel-iPhone-Duo.dmg")!,
@@ -24,9 +25,8 @@ struct AppScreenshotKitCLI {
             let outputDirectoryPath = command.outputURL
 
             let bezelImageDownloader = BezelImageDownloader(
-                rssURL: rssURL,
-                outputDirectoryURL: outputDirectoryPath,
-                additionalDMGURLs: additionalDMGURLs
+                dmgURLs: dmgURLs,
+                outputDirectoryURL: outputDirectoryPath
             )
 
             try await bezelImageDownloader.execute()
