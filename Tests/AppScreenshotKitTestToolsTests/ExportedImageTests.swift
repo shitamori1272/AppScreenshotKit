@@ -25,6 +25,8 @@
                 toSave: [
                     "en_US/iPhone_6_9_inch/SingleImage.png": Image(width: 1320, height: 2868, corners: corners),
                     "en_US/iPhone_6_3_inch/SingleImage.png": Image(width: 2622, height: 1206, corners: corners),
+                    "en_US/iPad_13_inch/SingleImage.png": Image(width: 2048, height: 2732, corners: corners),
+                    "en_US/iPad_11_inch/SingleImage.png": Image(width: 1668, height: 2388, corners: corners),
                     "en_US/iPad_13_inch/iPad Pro (M5) 13-SingleImage-Silver-Portrait.png":
                         Image(width: 2064, height: 2752, corners: corners),
                     "en_US/iPad_11_inch/iPad Pro (M5) 11-SingleImage-Silver-Landscape.png":
@@ -45,6 +47,8 @@
                     Image(width: 1320, height: 2868, corners: corners)
                 expected["en_US/iPhone_6_3_inch/TiledImage-\(index).png"] =
                     Image(width: 2622, height: 1206, corners: corners)
+                expected["en_US/iPad_13_inch/TiledImage-\(index).png"] =
+                    Image(width: 2048, height: 2732, corners: corners)
                 expected["en_US/iPad_13_inch/iPad Pro (M5) 13-TiledImage-Silver-Portrait-\(index).png"] =
                     Image(width: 2064, height: 2752, corners: corners)
             }
@@ -142,6 +146,8 @@
     @AppScreenshot(
         .iPhone69Inch(model: .iPhone18ProMax()),
         .iPhone63Inch(model: .iPhone18Pro(orientation: .landscape), size: .w2622h1206),
+        .iPad130Inch(),
+        .iPad110Inch(),
         .iPad130Inch(model: .iPadPro13M5(color: .silver)),
         .iPad110Inch(model: .iPadPro11M5(color: .silver, orientation: .landscape)),
         options: .locale([Locale(identifier: "en_US")])
@@ -165,6 +171,7 @@
     @AppScreenshot(
         .iPhone69Inch(model: .iPhone18ProMax()),
         .iPhone63Inch(model: .iPhone18Pro(orientation: .landscape), size: .w2622h1206),
+        .iPad130Inch(),
         .iPad130Inch(model: .iPadPro13M5(color: .silver)),
         options: .tiles(3),
         .locale([Locale(identifier: "en_US")])
