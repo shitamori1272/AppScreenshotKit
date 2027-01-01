@@ -53,11 +53,7 @@ extension AppScreenshotSize {
         let size: CGSize
     }
 
-    init(iPad device: AppScreenshotDevice, legacySize: SizeOption) {
-        guard device.model.usesNativeIPadCanvas else {
-            self.init(device: device, size: legacySize)
-            return
-        }
+    init(iPad device: AppScreenshotDevice) {
         self.init(device: device, size: NativeIPadSize(size: device.appldeBezelDefinition.screenRect.size))
     }
 

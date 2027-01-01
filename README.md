@@ -211,7 +211,9 @@ struct TabletScreenshot: View {
 }
 ```
 
-The default filenames for these models include the model, color, and orientation. Calling `.iPad110Inch()` or `.iPad130Inch()` without a model still selects the M4 iPad Pro.
+The default filenames for these models include the model, color, and orientation.
+
+Calling `.iPad110Inch()` or `.iPad130Inch()` without a model selects the M5 iPad Pro, but uses a 1668 × 2388 or 2048 × 2732 canvas and leaves the model out of the filename. These are the size and name from before the M5 iPad Pro became the default.
 
 Run [`exportIPadDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) on an iPhone simulator to export all six iPads in both orientations. The example uses full-screen iPad layouts. Check system navigation and window controls on the target simulator if your design depends on them.
 
