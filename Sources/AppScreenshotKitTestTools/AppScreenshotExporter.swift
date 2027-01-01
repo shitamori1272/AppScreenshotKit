@@ -11,7 +11,8 @@ import SwiftUI
 /// This class provides methods to export screenshots for given content types, supporting both file output and XCTest attachments.
 public class AppScreenshotExporter {
     let option: ExportOption
-    var appleDesignResourceBezelURL: URL? = Bundle.module.resourceURL?.appending(path: "AppleDesignResource/Bezels")
+    var appleDesignResourceBezelURL = (Bundle.module.resourceURL ?? Bundle.module.bundleURL)
+        .appending(path: "AppleDesignResource/Bezels")
 
     /// Initializes the exporter with the given export option.
     ///
@@ -33,14 +34,11 @@ public class AppScreenshotExporter {
     ///
     /// - Parameter content: The AppScreenshot content type to export.
     /// - Returns: An array of AppScreenshotOutput representing the exported screenshots.
-    /// - Throws: Errors thrown during export or file writing.
+    /// - Throws: An error if a `DeviceView` needs an Apple frame that is missing, or errors from file writing.
     @discardableResult
     @MainActor public func export<Content: AppScreenshot>(
         _ content: Content.Type = Content.self
     ) throws -> [AppScreenshotOutput] {
-        guard let appleDesignResourceBezelURL else {
-            throw CocoaError(.fileNoSuchFile, userInfo: [NSFilePathErrorKey: Bundle.module.bundlePath])
-        }
         let outputs = try Content.export(
             resourceBaseURL: appleDesignResourceBezelURL,
             imageFormat: option.imageFormat

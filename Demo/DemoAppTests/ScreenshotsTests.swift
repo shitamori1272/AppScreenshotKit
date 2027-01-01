@@ -36,6 +36,33 @@ struct MaterialDemo: View {
     #expect(!outputs[0].imageData.isEmpty)
 }
 
+@AppScreenshot(.iPhone69Inch())
+struct FramedDemo: View {
+    var body: some View {
+        DeviceView { MaterialDemoView() }
+    }
+}
+
+@MainActor
+@Test func onlyFramedScreenshotsRequireBezels() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let bezels = directory.appending(path: "Bezels")
+    try FileManager.default.createDirectory(at: bezels, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let exporter = AppScreenshotExporter(option: .file(outputURL: directory.appending(path: "Output")))
+    exporter.setAppleDesignResourceURL(bezels)
+
+    #expect(try exporter.export(MaterialDemo.self).count == 1)
+    do {
+        try exporter.export(FramedDemo.self)
+        Issue.record("The export should fail without its Apple bezel.")
+    } catch {
+        let message = error.localizedDescription
+        #expect(message.contains("iPhone 16 Pro Max - Black Titanium - Portrait.png"))
+        #expect(message.contains(bezels.path(percentEncoded: false)))
+    }
+}
+
 @AppScreenshot(
     .iPhoneDuoOuter(),
     .iPhoneDuoOuter(orientation: .landscape),

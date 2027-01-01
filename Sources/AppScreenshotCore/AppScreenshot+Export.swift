@@ -17,28 +17,24 @@ extension AppScreenshot {
     /// on the content provided in the `body` method.
     ///
     /// - Parameter resourceBaseURL: Optional URL to the directory containing device bezel resources.
-    ///   If provided, the screenshots will use Apple's official device frames.
+    ///   If provided, each `DeviceView` will use Apple's official device frame.
+    ///   Screenshots without a `DeviceView` never read this directory.
     ///   If nil, virtual device frames will be used.
     ///
     /// - Parameter imageFormat: The image format to render.
     /// - Returns: An array of AppScreenshotOutput objects containing the image data and metadata for each screenshot.
-    /// - Throws: Errors that might occur during the rendering or image conversion process.
+    /// - Throws: An error naming the missing frame if a `DeviceView` needs one that is not in `resourceBaseURL`,
+    ///   or errors that might occur during the rendering or image conversion process.
     @MainActor
     package static func export(
         resourceBaseURL: URL? = nil,
         imageFormat: AppScreenshotImageFormat = .png
     ) throws -> [AppScreenshotOutput] {
         return try configuration.environments().map { environment in
-            let renderingStrategy: RenderingStrategy
-            if let resourceBaseURL {
-                let imageData = try BezelImageLoader().imageData(
-                    environment.device,
-                    resourceBaseURL: resourceBaseURL
-                )
-                renderingStrategy = .appleResource(imageData: imageData)
-            } else {
-                renderingStrategy = .virtual
+            let bezelResource = resourceBaseURL.map {
+                AppleBezelResource(device: environment.device, baseURL: $0)
             }
+            let renderingStrategy = bezelResource.map(RenderingStrategy.appleResource) ?? .virtual
 
             // Create an image renderer with the content
             let content = screenshotView(environment: environment)
@@ -53,6 +49,7 @@ extension AppScreenshot {
                         rect: rect,
                         imageFormat: imageFormat
                     )
+                    try bezelResource?.checkRequiredBezel()
                     return AppScreenshotOutput(
                         imageData: imageData,
                         imageFormat: imageFormat,
