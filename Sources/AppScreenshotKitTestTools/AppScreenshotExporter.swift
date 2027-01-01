@@ -46,36 +46,15 @@ public class AppScreenshotExporter {
             imageFormat: option.imageFormat
         )
 
-        for output in outputs {
+        let contentName = String(describing: Content.self)
+        let defaultFileNames = defaultFileNames(for: outputs, contentName: contentName)
+
+        for (output, defaultFileName) in zip(outputs, defaultFileNames) {
             let environment = output.environment
-            let device = environment.device
-            var screenshotName = String(describing: Content.self)
-            if device.model.isIPhoneDuo || device.model.usesNativeIPadCanvas {
-                screenshotName += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
-                if device.duoInnerPose == .partiallyOpen {
-                    screenshotName += "-PartiallyOpen"
-                }
-            }
-            if environment.tileCount > 1 {
-                screenshotName += "-\(output.count)"
-            }
 
             switch option.option {
             case .file(let parent, let fileNameRule, _):
-                let fileName: String
-                if let fileNameRule {
-                    fileName = fileNameRule(environment)
-                } else {
-                    if device.model.usesNativeIPadCanvas {
-                        let model = device.model.rawValue.replacingOccurrences(of: "\"", with: "")
-                        screenshotName = "\(model)-\(screenshotName)"
-                    }
-                    fileName = [
-                        environment.locale.identifier,
-                        "\(device.model.category.rawValue)_\(device.model.displayInch)_inch",
-                        screenshotName,
-                    ].joined(separator: "/")
-                }
+                let fileName = fileNameRule?(environment) ?? defaultFileName
                 let fileURL = parent.appendingPathComponent(
                     fileName + "." + output.imageFormat.fileExtension
                 )
@@ -90,7 +69,9 @@ public class AppScreenshotExporter {
                     if let fileNameRule {
                         fileName = fileNameRule(environment)
                     } else {
-                        fileName = "\(environment.locale.identifier)-\(device.model.rawValue)-\(screenshotName)"
+                        let screenshotName = screenshotName(for: output, contentName: contentName)
+                        fileName =
+                            "\(environment.locale.identifier)-\(environment.device.model.rawValue)-\(screenshotName)"
                     }
                     let attachment = XCTAttachment(
                         uniformTypeIdentifier: output.imageFormat.uniformTypeIdentifier,
@@ -103,6 +84,82 @@ public class AppScreenshotExporter {
             }
         }
         return outputs
+    }
+}
+
+extension AppScreenshotExporter {
+    /// The settings spelled out in a default file name.
+    private enum FileNameDetail {
+        case standard
+        case device
+        case deviceAndSize
+    }
+
+    /// Returns the default file name for each output, without the file extension.
+    ///
+    /// Outputs that would share a standard name are told apart by model, color, and orientation,
+    /// then by pixel size if they still match. Every output in such a group gets the longer name,
+    /// so names don't depend on the order of the configuration.
+    /// Outputs with identical settings keep sharing one name.
+    private func defaultFileNames(for outputs: [AppScreenshotOutput], contentName: String) -> [String] {
+        func fileName(at index: Int, detail: FileNameDetail) -> String {
+            defaultFileName(for: outputs[index], contentName: contentName, detail: detail)
+        }
+
+        var fileNames = outputs.indices.map { fileName(at: $0, detail: .standard) }
+        for detail in [FileNameDetail.device, .deviceAndSize] {
+            for indices in Dictionary(grouping: outputs.indices, by: { fileNames[$0] }).values {
+                let distinctNames = Set(indices.map { fileName(at: $0, detail: .deviceAndSize) })
+                guard distinctNames.count > 1 else { continue }
+                for index in indices {
+                    fileNames[index] = fileName(at: index, detail: detail)
+                }
+            }
+        }
+        return fileNames
+    }
+
+    private func defaultFileName(
+        for output: AppScreenshotOutput,
+        contentName: String,
+        detail: FileNameDetail
+    ) -> String {
+        let environment = output.environment
+        let model = environment.device.model
+        var screenshotName = screenshotName(for: output, contentName: contentName, detail: detail)
+        if detail != .standard || model.usesNativeIPadCanvas {
+            let modelName = model.rawValue.replacingOccurrences(of: "\"", with: "")
+            screenshotName = "\(modelName)-\(screenshotName)"
+        }
+        return [
+            environment.locale.identifier,
+            "\(model.category.rawValue)_\(model.displayInch)_inch",
+            screenshotName,
+        ].joined(separator: "/")
+    }
+
+    private func screenshotName(
+        for output: AppScreenshotOutput,
+        contentName: String,
+        detail: FileNameDetail = .standard
+    ) -> String {
+        let environment = output.environment
+        let device = environment.device
+        var name = contentName
+        if detail != .standard || device.model.isIPhoneDuo || device.model.usesNativeIPadCanvas {
+            name += "-\(device.color.rawValue)-\(device.orientation.rawValue)"
+            if device.duoInnerPose == .partiallyOpen {
+                name += "-PartiallyOpen"
+            }
+        }
+        if detail == .deviceAndSize {
+            let size = environment.screenshotSize
+            name += "-\(Int(size.width))x\(Int(size.height))"
+        }
+        if environment.tileCount > 1 {
+            name += "-\(output.count)"
+        }
+        return name
     }
 }
 

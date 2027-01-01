@@ -252,6 +252,33 @@ struct IPadDemo: View {
     }
 }
 
+@AppScreenshot(
+    .iPhone63Inch(model: .iPhone18Pro(color: .black)),
+    .iPhone63Inch(model: .iPhone18Pro(color: .silver)),
+    .iPhone63Inch(model: .iPhone18Pro(color: .black, orientation: .landscape), size: .w2622h1206),
+    .iPhone63Inch(model: .iPhone18Pro(color: .silver, orientation: .landscape), size: .w2622h1206),
+    options: .locale([Locale(identifier: "en_US")])
+)
+struct ReleaseBatch: View {
+    var body: some View {
+        DeviceView { Color.orange }
+    }
+}
+
+@MainActor
+@Test func exportEveryFinishAndOrientation() throws {
+    let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let exporter = AppScreenshotExporter(option: .file(outputURL: directory))
+    let outputs = try exporter.export(ReleaseBatch.self)
+    let names = ["Black-Portrait", "Silver-Portrait", "Black-Landscape", "Silver-Landscape"]
+    #expect(Set(outputs.map(\.imageData)).count == names.count)
+    for (output, name) in zip(outputs, names) {
+        let path = "en_US/iPhone_6_3_inch/iPhone 18 Pro-ReleaseBatch-\(name).png"
+        #expect(try Data(contentsOf: directory.appending(path: path)) == output.imageData)
+    }
+}
+
 private func checkScreenEdges(_ image: CGImage, name: String) throws {
     let w = image.width
     let h = image.height
