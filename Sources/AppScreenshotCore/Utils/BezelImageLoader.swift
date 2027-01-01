@@ -18,9 +18,9 @@ struct BezelImageLoader {
             )?
             .allObjects as? [URL] ?? []
         guard
-            let imageURL = fileURLs.first(where: { url in
-                imageFileNameCandidates.contains(url.lastPathComponent)
-            })
+            let imageURL = imageFileNameCandidates.lazy
+                .compactMap({ name in fileURLs.first { $0.lastPathComponent == name } })
+                .first
         else {
             throw AppScreenshotKitError(
                 message: """
@@ -34,6 +34,7 @@ struct BezelImageLoader {
         return try Data(contentsOf: imageURL)
     }
 
+    /// The file names to look for, in order of preference.
     private func imageFileNameCandidates(_ device: AppScreenshotDevice) -> [String] {
         switch device.model {
         case .iPhoneDuoOuter, .iPhoneDuoInner:
@@ -51,7 +52,12 @@ struct BezelImageLoader {
             case .iPadAir13M2: ["iPad Air 13 (M2)"]
             default: []
             }
-        return ([defaultDeviceName] + candidates)
+        let fileNames = ([defaultDeviceName] + candidates)
             .map { "\($0) - \(device.color.rawValue) - \(device.orientation.rawValue).png" }
+        // Apple ships the iPhone 14 frames in portrait only and leaves the orientation out of their names.
+        if device.model == .iPhone14, device.orientation == .portrait {
+            return fileNames + ["\(defaultDeviceName) - \(device.color.rawValue).png"]
+        }
+        return fileNames
     }
 }

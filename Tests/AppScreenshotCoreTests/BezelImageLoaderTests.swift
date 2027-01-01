@@ -109,6 +109,63 @@ final class BezelImageLoaderTests {
         #expect(data == payload)
     }
 
+    // MARK: - iPhone 14: frames without an orientation in their names
+
+    @Test
+    func resolvesPortraitIPhone14_withoutOrientationInFileName() throws {
+        let devices = AppScreenshotSize.IPhone61InchModel.IPhone14Color.allCases
+            .map { AppScreenshotSize.iPhone61Inch(model: .iPhone14(color: $0)).device }
+        #expect(devices.count == 5)
+        for device in devices {
+            let color = device.color.rawValue
+            try writeBezelFile(
+                under: tempRootURL,
+                fileName: "iPhone 14 - \(color).png",
+                contents: Data(color.utf8)
+            )
+            try writeBezelFile(under: tempRootURL, fileName: "iPhone 14 Plus - \(color).png")
+        }
+
+        for device in devices {
+            let data = try BezelImageLoader().imageData(device, resourceBaseURL: tempRootURL)
+            #expect(data == Data(device.color.rawValue.utf8))
+        }
+    }
+
+    @Test
+    func prefersIPhone14FileName_withOrientation() throws {
+        let device = AppScreenshotSize.iPhone61Inch().device
+        let payload = Data("portrait".utf8)
+        // Cover both directory orders, because the loader lists files in no particular order.
+        for (index, names) in [
+            ["a/iPhone 14 - Blue.png", "b/iPhone 14 - Blue - Portrait.png"],
+            ["b/iPhone 14 - Blue.png", "a/iPhone 14 - Blue - Portrait.png"],
+        ].enumerated() {
+            let baseDirectory = tempRootURL.appending(path: "\(index)")
+            for (name, contents) in zip(names, [Data(), payload]) {
+                let fileURL = baseDirectory.appending(path: name)
+                try FileManager.default.createDirectory(
+                    at: fileURL.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
+                try contents.write(to: fileURL)
+            }
+            #expect(try BezelImageLoader().imageData(device, resourceBaseURL: baseDirectory) == payload)
+        }
+    }
+
+    @Test
+    func throws_forLandscapeIPhone14_whenOnlyPortraitExists() throws {
+        let device = AppScreenshotSize.iPhone61Inch(model: .iPhone14(orientation: .landscape)).device
+        try writeBezelFile(under: tempRootURL, fileName: "iPhone 14 - Blue.png")
+        try writeBezelFile(under: tempRootURL, fileName: "iPhone 14 - Blue - Portrait.png")
+
+        let error = #expect(throws: AppScreenshotKitError.self) {
+            try BezelImageLoader().imageData(device, resourceBaseURL: tempRootURL)
+        }
+        #expect(error?.localizedDescription.contains("\"iPhone 14 - Blue - Landscape.png\"") == true)
+    }
+
     // MARK: - Bug fix: paths that get percent-encoded by URL.path()
 
     /// Before the fix, `subpaths(atPath: url.path())` was passed a percent-encoded
