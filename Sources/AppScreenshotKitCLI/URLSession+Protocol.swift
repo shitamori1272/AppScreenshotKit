@@ -14,3 +14,14 @@ protocol URLSessionProtocol {
 }
 
 extension URLSession: URLSessionProtocol {}
+
+extension URLSessionProtocol {
+    /// Returns the body, or throws if the server responded with an HTTP error.
+    func successfulData(from url: URL) async throws -> Data {
+        let (data, response) = try await data(from: url)
+        if let statusCode = (response as? HTTPURLResponse)?.statusCode, !(200..<300).contains(statusCode) {
+            throw CLIError(message: "Failed to download \(url): HTTP \(statusCode).")
+        }
+        return data
+    }
+}

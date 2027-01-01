@@ -72,6 +72,26 @@ class FileManagerMock: FileManagerProtocol {
         }
     }
 
+    func moveItem(at srcURL: URL, to dstURL: URL) throws {}
+
+    func replaceItemAt(
+        _ originalItemURL: URL,
+        withItemAt newItemURL: URL,
+        backupItemName: String?,
+        options: FileManager.ItemReplacementOptions
+    ) throws -> URL? {
+        nil
+    }
+
+    func url(
+        for directory: FileManager.SearchPathDirectory,
+        in domain: FileManager.SearchPathDomainMask,
+        appropriateFor url: URL?,
+        create shouldCreate: Bool
+    ) throws -> URL {
+        _temporaryDirectory
+    }
+
     func enumerator(
         at url: URL,
         includingPropertiesForKeys keys: [URLResourceKey]?,
