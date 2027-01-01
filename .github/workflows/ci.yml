@@ -1,24 +1,66 @@
-# This workflow will build a Swift project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-swift
-
 name: CI
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
-    branches: [ "*" ]
+  schedule:
+    - cron: "17 18 * * 0" # Monday 03:17 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push cancels the previous run of the same pull request. Other runs never cancel each other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  XCODE_PATH: /Applications/Xcode_27.2.app
+  # Materials render only when the screenshot fits the simulator's screen, so use the largest iPhone.
+  SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2
 
 jobs:
+  # The branch ruleset can require this job by name. Keep the name stable.
   build-and-test:
-    runs-on: macos-15
+    runs-on: xcode-27
+    timeout-minutes: 45
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
+
     - name: Select Xcode
-      run: sudo xcode-select -s /Applications/Xcode_16.4.0.app
-    - name: Build iOS
-      run: xcodebuild build -scheme AppScreenshotKit-Package -destination "generic/platform=iOS Simulator"
-    - name: Test iOS
-      run: echo "Testing iOS" # Placeholder for iOS tests
-    - name: Test CLI
-      run: swift test --filter AppScreenshotKitCLITests 
+      run: |
+        sudo xcode-select -s "$XCODE_PATH"
+        xcodebuild -version
+
+    - name: Test package on macOS
+      run: |
+        swift test --xunit-output "$RUNNER_TEMP/macos.xml"
+        Scripts/require-passed-tests.sh "$RUNNER_TEMP/macos-swift-testing.xml" \
+          AppScreenshotCoreTests:1 AppScreenshotKitTestToolsTests:1 AppScreenshotKitCLITests:1
+
+    - name: Test package on iOS
+      run: |
+        xcodebuild test \
+          -scheme AppScreenshotKit-Package \
+          -destination "$SIMULATOR" \
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+          -resultBundlePath "$RUNNER_TEMP/package.xcresult" \
+          -skipPackagePluginValidation -skipMacroValidation
+        Scripts/require-passed-tests.sh "$RUNNER_TEMP/package.xcresult" \
+          AppScreenshotCoreTests:1 AppScreenshotKitTestToolsTests:1 AppScreenshotKitCLITests:1
+
+    # Only the tests that pass without Apple's device frames, which this workflow doesn't download.
+    - name: Test DemoApp on iOS
+      run: |
+        xcodebuild test \
+          -project Demo/DemoApp.xcodeproj \
+          -scheme DemoApp \
+          -destination "$SIMULATOR" \
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+          -resultBundlePath "$RUNNER_TEMP/demo-app.xcresult" \
+          -skipPackagePluginValidation -skipMacroValidation \
+          "-only-testing:DemoAppTests/exportMaterialScreenshot()" \
+          "-only-testing:DemoAppTests/onlyFramedScreenshotsRequireBezels()"
+        Scripts/require-passed-tests.sh "$RUNNER_TEMP/demo-app.xcresult" DemoAppTests:2

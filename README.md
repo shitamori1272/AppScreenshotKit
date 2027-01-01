@@ -289,7 +289,7 @@ for that path.
 ## Requirements
 
 - iOS 16+ / macOS 14+
-- Swift 6 toolchain (Xcode 16+)
+- Swift 6 toolchain (Xcode 27+)
 
 ## License
 
