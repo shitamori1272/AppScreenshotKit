@@ -6,9 +6,8 @@ import Testing
 struct BezelImageDownloaderTests {
 
     @Test func test_init_and_properties() {
-        let rssURL = URL(string: "https://example.com/rss")!
         let outputDir = URL(fileURLWithPath: "/tmp/output")
-        let downloader = BezelImageDownloader(rssURL: rssURL, outputDirectoryURL: outputDir)
+        let downloader = BezelImageDownloader(dmgURLs: [], outputDirectoryURL: outputDir)
         #expect(downloader.outputDirectoryURL == outputDir)
     }
 
@@ -26,7 +25,7 @@ struct BezelImageDownloaderTests {
 
         let outputDirectory = baseTempDirectory.appendingPathComponent("output")
         let downloader = BezelImageDownloader(
-            rssURL: URL(string: "https://example.com/rss")!,
+            dmgURLs: [],
             outputDirectoryURL: outputDirectory
         )
 
