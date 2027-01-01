@@ -23,8 +23,11 @@ struct BezelImageLoader {
             })
         else {
             throw AppScreenshotKitError(
-                message:
-                    "No image file found: \(imageFileNameCandidates[0]) in \(resourceBaseURL.path(percentEncoded: false))"
+                message: """
+                    DeviceView requires the Apple device frame "\(imageFileNameCandidates[0])", \
+                    but it was not found in \(resourceBaseURL.path(percentEncoded: false)). \
+                    Run "swift run AppScreenshotKitCLI download-bezel-image" to download the frames.
+                    """
             )
         }
 

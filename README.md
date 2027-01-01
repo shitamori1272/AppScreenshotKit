@@ -3,7 +3,8 @@
 Generate App Store screenshots from SwiftUI views. Optionally render them inside Apple device frames.
 Wrap your production views in `DeviceView` so screenshots stay in sync with your current UI.
 
-> To use Apple device frames, download the bezel assets once (see [CLI](#cli)).
+> Exporting a screenshot that contains `DeviceView` requires Apple's bezel assets. Download them once (see [CLI](#cli)).
+> Only screenshots without `DeviceView` can skip the download.
 
 <details open>
 <summary><b>Screenshots</b></summary>
@@ -43,11 +44,14 @@ Wrap your production views in `DeviceView` so screenshots stay in sync with your
 )
 ```
 
-2. (Optional) Download Apple device frames.
+2. Download Apple device frames. Skip this step only if none of your exported screenshots use `DeviceView`.
 
 ```bash
 swift run AppScreenshotKitCLI download-bezel-image
 ```
+
+If a required frame is missing, the export throws an error that names the frame and the directory it was expected in.
+Previews draw a virtual bezel and do not need the download.
 
 3. Define a screenshot view (Demo example).
 
@@ -84,6 +88,20 @@ struct LocaleDemo: View {
   <img src="Demo/Screenshots/ja_JP/iPhone_6_9_inch/LocaleDemo.jpeg" width="45%" />
 </div>
 </details>
+
+A screenshot without `DeviceView` exports without any Apple assets:
+
+```swift
+@AppScreenshot(.iPhone69Inch())
+struct UnframedDemo: View {
+    var body: some View {
+        Text("No device frame")
+            .font(.system(size: 150, weight: .bold))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.mint)
+    }
+}
+```
 
 4. Preview in Xcode.
 
@@ -228,7 +246,7 @@ Output:
 
 ## CLI
 
-Download and register Apple bezel assets (required only if you want device frames).
+Download and register Apple bezel assets (required to export any screenshot that uses `DeviceView`).
 The CLI fetches Apple’s official device images and stores them in the system cache (or your custom path) so exports can render frames.
 
 ```bash

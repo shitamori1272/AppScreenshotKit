@@ -9,5 +9,5 @@ import Foundation
 
 struct AppScreenshotKitError: LocalizedError, Sendable {
     let message: String
-    var errorDescription: String { message }
+    var errorDescription: String? { message }
 }

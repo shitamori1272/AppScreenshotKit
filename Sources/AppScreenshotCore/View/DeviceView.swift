@@ -36,8 +36,11 @@ public struct DeviceView<Content: View>: View {
             switch renderingStrategy {
             case .virtual:
                 VirtualBezelView { screen }
-            case .appleResource(let imageData):
-                Bezel(bezelImageData: imageData) { screen }
+            case .appleResource(let resource):
+                // If the bezel is missing, the export throws instead of returning this rendering.
+                if let imageData = resource.imageData() {
+                    Bezel(bezelImageData: imageData) { screen }
+                }
             }
         }
         .environment(\.layoutDirection, bezelDirection)
@@ -66,8 +69,8 @@ public struct DeviceView<Content: View>: View {
 /// Defines the rendering strategy for device bezels.
 ///
 /// - virtual: Uses a programmatically generated device frame.
-/// - appleResource: Uses Apple's official device frames with the provided image data.
+/// - appleResource: Uses Apple's official device frames loaded from the provided resource.
 enum RenderingStrategy {
     case virtual
-    case appleResource(imageData: Data)
+    case appleResource(AppleBezelResource)
 }
