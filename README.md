@@ -73,6 +73,7 @@ struct LocaleDemo: View {
             .frame(height: environment.screenshotSize.height * 0.7)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.gray)
     }
 }
 ```
@@ -103,12 +104,18 @@ import Testing
 @Test @MainActor
 func exportScreenshots() throws {
     let output = URL(fileURLWithPath: "/path/to/Screenshots")
-    let exporter = AppScreenshotExporter(option: .file(outputURL: output))
+    let exporter = AppScreenshotExporter(
+        option: .file(outputURL: output, imageFormat: .jpeg(compressionQuality: 0.6))
+    )
     try exporter.export(LocaleDemo.self)
 }
 ```
 
 Run the test target on an iOS simulator.
+
+[App Store Connect](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) doesn't accept screenshots with transparency or an alpha channel.
+This example uses an opaque gray background around the device and exports as JPEG to omit the alpha channel.
+The default `.png` is useful for compositing, but it can retain an alpha channel even when every pixel is opaque.
 
 ## Customization
 
