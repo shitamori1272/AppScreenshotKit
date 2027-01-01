@@ -22,7 +22,7 @@ struct RSSHandler: RSSHandlerProtocol {
     }
 
     func fetch() async throws -> RSSContent {
-        let (rssData, _) = try await urlSession.data(from: rssURL)
+        let rssData = try await urlSession.successfulData(from: rssURL)
         guard let xml = String(data: rssData, encoding: .utf8) else {
             throw CLIError(message: "Failed to parse RSS feed as UTF-8.")
         }
