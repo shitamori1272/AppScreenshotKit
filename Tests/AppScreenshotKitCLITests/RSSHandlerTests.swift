@@ -149,4 +149,15 @@ struct RSSHandlerTests {
         #expect(didThrowError)
         #expect(capturedError is TestError)
     }
+
+    @Test
+    func test_fetch_httpError() async throws {
+        urlSessionMock.dataHandler = { url in
+            (Data(), HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil)!)
+        }
+
+        let rssHandler = RSSHandler(rssURL: rssURL, urlSession: urlSessionMock)
+        let error = await #expect(throws: CLIError.self) { try await rssHandler.fetch() }
+        #expect(error?.message == "Failed to download https://example.com/feed.rss: HTTP 503.")
+    }
 }
