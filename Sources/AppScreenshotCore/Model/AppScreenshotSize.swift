@@ -38,7 +38,6 @@ extension AppScreenshotSize {
     ///   - model: The device model to generate configurations for.
     ///   - color: The color type to use for the device. Defaults to the provided Color type.
     ///   - size: The size option type to use. Defaults to the provided Size type.
-    ///   - sizes: The options supported by this model. Defaults to every option.
     /// - Returns: An array of AppScreenshotSize configurations representing all possible combinations.
     static func allCases<
         Color: DeviceColorConvertable & CaseIterable,
@@ -46,15 +45,14 @@ extension AppScreenshotSize {
     >(
         of model: DeviceModel,
         color: Color.Type = Color.self,
-        size: Size.Type = Size.self,
-        sizes: [Size] = Array(Size.allCases)
+        size: Size.Type = Size.self
     )
         -> [AppScreenshotSize]
     {
         var sizeList = [AppScreenshotSize]()
         for orientation in DeviceOrientation.allCases {
             for color in Color.allCases {
-                for size in sizes {
+                for size in Size.allCases {
                     sizeList.append(
                         AppScreenshotSize(
                             device: AppScreenshotDevice(
@@ -76,7 +74,7 @@ extension AppScreenshotSize {
     /// This property combines all configurations for iPads and iPhones to provide
     /// a comprehensive set of screenshot specifications for all supported devices.
     static var all: [AppScreenshotSize] {
-        Self.iPad97InchAll + Self.iPad110InchAll + Self.iPad130InchAll + Self.iPhone61InchAll
+        Self.iPad110InchAll + Self.iPad130InchAll
             + Self.iPhone63InchAll + Self.iPhone69InchAll + Self.iPhoneDuoAll
     }
 }

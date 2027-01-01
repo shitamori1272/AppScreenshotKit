@@ -16,7 +16,7 @@ struct HostingViewWrap<Content: View>: View {
     }
 
     var body: some View {
-        if device.model.isIPhoneDuo || device.model.usesNativeIPadCanvas {
+        if device.model.isIPhoneDuo || device.model.category == .iPad {
             let insets = device.safeAreaInsets
             content
                 .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: insets.top) }
