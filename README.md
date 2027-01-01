@@ -219,7 +219,7 @@ Run [`exportIPadDisplays`](Demo/DemoAppTests/ScreenshotsTests.swift) on an iPhon
 
 Run `swift run AppScreenshotKitCLI download-bezel-image` again if your cached frames predate these models.
 
-Default file names use the form `<locale>/<size class>/<view name>.png`. If several screenshots in one export would share a name, each of them also gets its model, color, and orientation, as in `en_US/iPhone_6_3_inch/iPhone 18 Pro-ProductScreenshot-Black-Portrait.png`. If they still match, the pixel size is added. Names returned by a custom `fileNameRule` are used as is.
+Default file names use the form `<locale>/<size class>/<view name>.png`. If several screenshots in one export would share a name, each of them also gets its model, color, and orientation, as in `en_US/iPhone_6_3_inch/iPhone 18 Pro-ProductScreenshot-Black-Portrait.png`. If they still match, the pixel size is added. Names returned by a custom `fileNameRule` are used as is, but tiles that share a name get a `-0`, `-1`, … suffix.
 
 Demo example (full source in `Demo/Sources/Demo/Demo.swift`):
 

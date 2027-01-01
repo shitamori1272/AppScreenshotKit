@@ -94,6 +94,47 @@ struct DefaultFileNameTests {
         )
     }
 
+    @Test func customRuleKeepsEveryTile() throws {
+        let files = try exportedFiles(TileBatch.self) { environment in
+            "custom/\(environment.locale.identifier)_\(environment.device.color.rawValue)"
+        }
+        #expect(
+            files.keys.sorted() == [
+                "custom/en_US_Black-0.png",
+                "custom/en_US_Black-1.png",
+                "custom/en_US_Silver-0.png",
+                "custom/en_US_Silver-1.png",
+                "custom/ja_JP_Black-0.png",
+                "custom/ja_JP_Black-1.png",
+                "custom/ja_JP_Silver-0.png",
+                "custom/ja_JP_Silver-1.png",
+            ]
+        )
+    }
+
+    @Test func customRuleKeepsEveryTileOfDefaultAndNamedIPads() throws {
+        let files = try exportedFiles(IPadTileBatch.self) { environment in
+            "custom/\(Int(environment.screenshotSize.width))x\(Int(environment.screenshotSize.height))"
+        }
+        #expect(
+            files.keys.sorted() == [
+                "custom/1668x2388-0.png",
+                "custom/1668x2388-1.png",
+                "custom/1668x2420-0.png",
+                "custom/1668x2420-1.png",
+            ]
+        )
+    }
+
+    @Test func customRuleThatTellsTilesApartIsUsedAsIs() throws {
+        var callCount = 0
+        let files = try exportedFiles(TileBatch.self) { _ in
+            callCount += 1
+            return "custom/\(callCount)"
+        }
+        #expect(files.keys.sorted() == (1...8).map { "custom/\($0).png" })
+    }
+
     /// Exports the content and checks that every image was saved to its own file.
     private func exportedPaths<Content: AppScreenshot>(_ content: Content.Type) throws -> [String] {
         try exportedFiles(content).keys.sorted()
@@ -217,6 +258,16 @@ private struct SizeBatch: View {
     .locale([Locale(identifier: "en_US"), Locale(identifier: "ja_JP")])
 )
 private struct TileBatch: View {
+    var body: some View { SettingsView() }
+}
+
+@AppScreenshot(
+    .iPad110Inch(),
+    .iPad110Inch(model: .iPadPro11M5()),
+    options: .tiles(2),
+    .locale([Locale(identifier: "en_US")])
+)
+private struct IPadTileBatch: View {
     var body: some View { SettingsView() }
 }
 
