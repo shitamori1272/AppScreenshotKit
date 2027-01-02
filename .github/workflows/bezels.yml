@@ -4,7 +4,8 @@ name: Apple Bezels
 # Don't cache or upload the frames, the exported images, or the xcresult, which has the images attached.
 on:
   schedule:
-    - cron: "43 19 * * 0" # Monday 04:43 JST
+    # Cron has no exact two-week interval, so run twice a month.
+    - cron: "43 19 1,15 * *" # 2nd and 16th, 04:43 JST
   workflow_dispatch:
 
 permissions:
