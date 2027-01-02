@@ -158,7 +158,7 @@ struct ProductScreenshot: View {
 }
 ```
 
-The home indicator is off by default. Call `.homeIndicatorShown()` on a `DeviceView` to draw it on any supported iPhone or iPad, in portrait or landscape. It stays centered at the bottom of the screen without changing the safe area. You can use it independently of the status bar.
+The home indicator is off by default. Call `.homeIndicatorShown()` on a `DeviceView` to draw it on any supported iPhone or iPad, in portrait or landscape. It stays centered at the bottom of the screen without changing the safe area. Its translucent gray blends with the content behind it and is the same in light and dark mode. You can use it independently of the status bar.
 
 For iPhone Duo, choose the outer display (1398 × 2034 pixels) or inner display (2007 × 2853 pixels).
 Landscape swaps the width and height. Both displays support `.nightSky` and `.starWhite`.

@@ -59,6 +59,7 @@ public struct DeviceView<Content: View>: View {
 
     /// Shows or hides the home indicator at the bottom of the screen.
     /// The indicator is hidden by default.
+    /// Its translucent color depends on the content behind it, not on the color scheme.
     public func homeIndicatorShown(_ shown: Bool = true) -> Self {
         var copy = self
         copy.showsHomeIndicator = shown

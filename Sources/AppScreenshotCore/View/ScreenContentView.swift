@@ -14,7 +14,6 @@ struct ScreenContentView<Content: View>: View {
     @Environment(\.deviceModel) var model: DeviceViewModel
     @Environment(\.statusBarShown) var statusBarShown
     @Environment(\.homeIndicatorShown) private var homeIndicatorShown
-    @Environment(\.colorScheme) private var colorScheme
 
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
@@ -97,8 +96,11 @@ struct ScreenContentView<Content: View>: View {
         }
         .overlay(alignment: .bottom) {
             if homeIndicatorShown {
+                // The system picks the color from the content behind the indicator, not from the color scheme.
+                // This fill approximates it on light, gray, and dark content, as measured in iOS 27.3 simulators.
+                // iPhone Air shares it even though its simulator draws a flatter, higher-contrast indicator in portrait.
                 Capsule()
-                    .fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.6))
+                    .fill(Color(white: 0.23).opacity(0.78))
                     .frame(width: model.homeIndicator.size.width, height: model.homeIndicator.size.height)
                     .padding(.bottom, model.homeIndicator.bottomPadding)
             }

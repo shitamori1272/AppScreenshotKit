@@ -79,13 +79,42 @@ struct HomeIndicatorTests {
         #expect(try bytes(render(view.homeIndicatorShown().homeIndicatorShown(false), on: device)) == bytes(baseline))
     }
 
+    /// Gray levels of the indicator's center over a gray background, measured in iOS 27.3 simulators.
     @MainActor
-    private func render(_ view: some View, on device: AppScreenshotDevice, shown: Bool = false) throws -> CGImage {
+    @Test(arguments: [(0, 46), (64, 70), (128, 72), (192, 94), (255, 102)], ColorScheme.allCases)
+    func followsTheContentBehindIt(levels: (background: Int, indicator: Int), colorScheme: ColorScheme) throws {
+        let view = ScreenContentView { Color(.sRGB, white: Double(levels.background) / 255).ignoresSafeArea() }
+        for size: AppScreenshotSize in [.iPhoneDuoOuter(), .iPad130Inch(model: .iPadPro13M5())] {
+            let device = size.device
+            let image = try render(view, on: device, shown: true, colorScheme: colorScheme)
+            let indicator = device.homeIndicator
+            let fromBottom = (indicator.bottomPadding + indicator.size.height / 2) / device.screenSize.height
+            let level = try grayLevel(of: image, x: 0.5, y: 1 - fromBottom)
+            #expect(abs(level - levels.indicator) <= 12)
+        }
+    }
+
+    @MainActor
+    @Test(arguments: devices)
+    func looksTheSameInLightAndDark(device: AppScreenshotDevice) throws {
+        let view = ScreenContentView { Color.white.ignoresSafeArea() }
+        let light = try render(view, on: device, shown: true, colorScheme: .light)
+        let dark = try render(view, on: device, shown: true, colorScheme: .dark)
+        #expect(try bytes(light) == bytes(dark))
+    }
+
+    @MainActor
+    private func render(
+        _ view: some View,
+        on device: AppScreenshotDevice,
+        shown: Bool = false,
+        colorScheme: ColorScheme = .light
+    ) throws -> CGImage {
         let png = try PNGDataConverter().convert(
             view
                 .environment(\.deviceModel, device)
                 .environment(\.homeIndicatorShown, shown)
-                .environment(\.colorScheme, .light)
+                .environment(\.colorScheme, colorScheme)
         )
         let source = try #require(CGImageSourceCreateWithData(png as CFData, nil))
         return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
@@ -93,6 +122,27 @@ struct HomeIndicatorTests {
 
     private func bytes(_ image: CGImage) throws -> Data {
         try #require(image.dataProvider?.data) as Data
+    }
+
+    /// The sRGB gray level, from 0 to 255, at a position given as a fraction of the image size.
+    private func grayLevel(of image: CGImage, x: CGFloat, y: CGFloat) throws -> Int {
+        let column = (CGFloat(image.width) * x).rounded(.down)
+        let row = (CGFloat(image.height) * y).rounded(.down)
+        let pixel = try #require(image.cropping(to: CGRect(x: column, y: row, width: 1, height: 1)))
+        let sRGB = try #require(CGColorSpace(name: CGColorSpace.sRGB))
+        let context = try #require(
+            CGContext(
+                data: nil,
+                width: 1,
+                height: 1,
+                bitsPerComponent: 8,
+                bytesPerRow: 4,
+                space: sRGB,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        )
+        context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Int(try #require(context.data).load(as: UInt8.self))
     }
 
     /// The bounding box of the pixels that differ between two images.
