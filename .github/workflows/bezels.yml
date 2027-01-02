@@ -6,7 +6,6 @@ on:
   schedule:
     - cron: "43 19 * * 0" # Monday 04:43 JST
   workflow_dispatch:
-  pull_request: # TEMPORARY
 
 permissions:
   contents: read
@@ -22,11 +21,6 @@ jobs:
     timeout-minutes: 45
     steps:
     - uses: actions/checkout@v7
-
-    - name: TEMPORARY sample disk
-      run: |
-        df -h /System/Volumes/Data
-        nohup bash -c 'while true; do df -k /System/Volumes/Data | tail -1 | awk "{print \$4}" >> /tmp/disk.log; sleep 2; done' >/dev/null 2>&1 &
 
     - name: Select Xcode
       run: |
@@ -44,13 +38,6 @@ jobs:
           --only 'iPad-mini-(A20-Pro)' \
           --only 'iPad-(A16)'
 
-    - name: TEMPORARY measure
-      if: always()
-      run: |
-        df -h /System/Volumes/Data
-        echo "minimum free KB so far: $(sort -n /tmp/disk.log | head -1)"
-        du -sh .build "$HOME/Library/Caches/com.shitamori1272.AppScreenshotKit" "$RUNNER_TEMP/DerivedData" "$RUNNER_TEMP/demo-app.xcresult" "$HOME/Library/Developer/CoreSimulator" || true
-
     - name: Test DemoApp on iOS
       run: |
         xcodebuild test \
@@ -64,13 +51,6 @@ jobs:
           "-only-testing:DemoAppTests/exportIPadDisplays()" \
           "-only-testing:DemoAppTests/exportEveryFinishAndOrientation()"
         Scripts/require-passed-tests.sh "$RUNNER_TEMP/demo-app.xcresult" DemoAppTests:3
-
-    - name: TEMPORARY measure
-      if: always()
-      run: |
-        df -h /System/Volumes/Data
-        echo "minimum free KB so far: $(sort -n /tmp/disk.log | head -1)"
-        du -sh .build "$HOME/Library/Caches/com.shitamori1272.AppScreenshotKit" "$RUNNER_TEMP/DerivedData" "$RUNNER_TEMP/demo-app.xcresult" "$HOME/Library/Developer/CoreSimulator" || true
 
     - name: Show free disk space
       if: always()
