@@ -1,0 +1,57 @@
+name: Apple Bezels
+
+# Downloads Apple's device frames, so it never runs for pushes or pull requests.
+# Don't cache or upload the frames, the exported images, or the xcresult, which has the images attached.
+on:
+  schedule:
+    - cron: "43 19 * * 0" # Monday 04:43 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  XCODE_PATH: /Applications/Xcode_27.2.app
+  # Materials render only when the screenshot fits the simulator's screen, so use the largest iPhone.
+  SIMULATOR: platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2
+
+jobs:
+  test-with-bezels:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Select Xcode
+      run: |
+        sudo xcode-select -s "$XCODE_PATH"
+        xcodebuild -version
+
+    # Only the frames that DemoAppTests export. Fails if Apple withdraws any of them.
+    - name: Download bezels
+      run: |
+        swift run AppScreenshotKitCLI download-bezel-image \
+          --only iPhone-18 \
+          --only iPhone-Duo \
+          --only 'iPad-Pro-(M5)' \
+          --only 'iPad-Air-(M4)' \
+          --only 'iPad-mini-(A20-Pro)' \
+          --only 'iPad-(A16)'
+
+    - name: Test DemoApp on iOS
+      run: |
+        xcodebuild test \
+          -project Demo/DemoApp.xcodeproj \
+          -scheme DemoApp \
+          -destination "$SIMULATOR" \
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+          -resultBundlePath "$RUNNER_TEMP/demo-app.xcresult" \
+          -skipPackagePluginValidation -skipMacroValidation \
+          "-only-testing:DemoAppTests/exportDuoDisplays()" \
+          "-only-testing:DemoAppTests/exportIPadDisplays()" \
+          "-only-testing:DemoAppTests/exportEveryFinishAndOrientation()"
+        Scripts/require-passed-tests.sh "$RUNNER_TEMP/demo-app.xcresult" DemoAppTests:3
+
+    - name: Show free disk space
+      if: always()
+      run: df -h /System/Volumes/Data

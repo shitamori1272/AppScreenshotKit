@@ -264,6 +264,13 @@ The CLI fetches Apple’s official device images and stores them in the system c
 swift run AppScreenshotKitCLI download-bezel-image
 ```
 
+Download only the frames you need. The name is the file name on Apple's server without `Bezel-` and `.dmg`.
+Unlike a full download, this fails if Apple no longer offers one of them:
+
+```bash
+swift run AppScreenshotKitCLI download-bezel-image --only iPhone-18 --only 'iPad-Pro-(M5)'
+```
+
 Custom output path:
 
 ```bash

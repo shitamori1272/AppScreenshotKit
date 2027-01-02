@@ -16,10 +16,13 @@ struct BezelImageDownloader {
     let dmgHandler: DMGHandlerProtocol
     let urlSession: URLSessionProtocol
     let dmgURLs: [URL]
+    /// Whether a download that Apple no longer offers is an error instead of a warning.
+    let requiresEveryDownload: Bool
 
     init(
         dmgURLs: [URL],
         outputDirectoryURL: URL?,
+        requiresEveryDownload: Bool = false,
         fileManager: FileManagerProtocol = FileManager.default,
         dmgHandler: ((URL) -> DMGHandlerProtocol) = { DMGHandler(mountPointURL: $0) },
         urlSession: URLSessionProtocol = URLSession.shared
@@ -39,6 +42,23 @@ struct BezelImageDownloader {
         self.dmgHandler = dmgHandler(tempDirectoryURL.appendingPathComponent("BezelImageTmp"))
         self.urlSession = urlSession
         self.dmgURLs = dmgURLs
+        self.requiresEveryDownload = requiresEveryDownload
+    }
+
+    /// Returns the downloads with the given names, such as "iPhone-18" for `Bezel-iPhone-18.dmg`, or all if empty.
+    static func select(_ names: [String], from dmgURLs: [URL]) throws -> [URL] {
+        guard !names.isEmpty else { return dmgURLs }
+
+        func name(of dmgURL: URL) -> String {
+            dmgURL.deletingPathExtension().lastPathComponent.replacing("Bezel-", with: "")
+        }
+        let availableNames = dmgURLs.map(name(of:))
+        for name in names where !availableNames.contains(name) {
+            throw CLIError(
+                message: "Unknown bezel: \(name). Available bezels: \(availableNames.joined(separator: ", "))"
+            )
+        }
+        return dmgURLs.filter { names.contains(name(of: $0)) }
     }
 
     func execute() async throws {
@@ -86,6 +106,14 @@ struct BezelImageDownloader {
 
         guard unavailableURLs.count < dmgURLs.count else {
             throw CLIError(message: "Apple no longer offers any of the bezel downloads.")
+        }
+        if requiresEveryDownload, !unavailableURLs.isEmpty {
+            throw CLIError(
+                message: """
+                    Apple no longer offers these downloads:
+                    \(unavailableURLs.map { "  \($0)" }.joined(separator: "\n"))
+                    """
+            )
         }
 
         try keepExistingBezels(in: stagingURL)

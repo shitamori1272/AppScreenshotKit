@@ -71,6 +71,26 @@ final class BezelImageDownloaderExecuteTests {
         #expect(try installedFiles() == ["Bezel-First/old.png": "old", "Bezel-Second/second.png": "new"])
     }
 
+    @Test func missingRequiredDownloadKeepsExistingBezels() async throws {
+        statusCodes[firstURL] = 404
+        try await expectFailureKeepsExistingBezels(
+            "Apple no longer offers these downloads:\n  https://example.com/Bezel-First.dmg",
+            requiresEveryDownload: true
+        )
+    }
+
+    @Test func selectsBezelsByName() throws {
+        let iPadURL = URL(string: "https://example.com/Bezel-iPad-Pro-%28M5%29.dmg")!
+        let urls = [firstURL, secondURL, iPadURL]
+
+        #expect(try BezelImageDownloader.select([], from: urls) == urls)
+        #expect(try BezelImageDownloader.select(["iPad-Pro-(M5)", "First"], from: urls) == [firstURL, iPadURL])
+        let error = #expect(throws: CLIError.self) {
+            try BezelImageDownloader.select(["First", "Third"], from: urls)
+        }
+        #expect(error?.message == "Unknown bezel: Third. Available bezels: First, Second, iPad-Pro-(M5)")
+    }
+
     @Test func failsWhenEveryDownloadIsUnavailable() async throws {
         statusCodes = [firstURL: 403, secondURL: 403]
         try await expectFailureKeepsExistingBezels("Apple no longer offers any of the bezel downloads.")
@@ -94,11 +114,12 @@ final class BezelImageDownloaderExecuteTests {
 
     private func expectFailureKeepsExistingBezels(
         _ message: String,
+        requiresEveryDownload: Bool = false,
         sourceLocation: SourceLocation = #_sourceLocation
     ) async throws {
         try install(["Bezel-First/old.png", "Discontinued/old.png"])
         let error = await #expect(throws: (any Error).self, sourceLocation: sourceLocation) {
-            try await self.execute()
+            try await self.execute(requiresEveryDownload: requiresEveryDownload)
         }
         #expect(error.map(String.init(describing:)) == message, sourceLocation: sourceLocation)
         #expect(
@@ -107,10 +128,11 @@ final class BezelImageDownloaderExecuteTests {
         )
     }
 
-    private func execute() async throws {
+    private func execute(requiresEveryDownload: Bool = false) async throws {
         try await BezelImageDownloader(
             dmgURLs: [firstURL, secondURL],
             outputDirectoryURL: output,
+            requiresEveryDownload: requiresEveryDownload,
             dmgHandler: { _ in dmgHandler },
             urlSession: session
         ).execute()
