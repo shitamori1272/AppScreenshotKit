@@ -15,11 +15,17 @@ enum ScreenshotStatusBarPlacement: Equatable {
     case hidden
 }
 
+/// ViewModel for the home indicator, in points of `screenSize`.
+struct HomeIndicatorViewModel: Equatable {
+    let size: CGSize
+    let bottomPadding: CGFloat
+}
+
 /// Protocol for providing device screen information for rendering screenshots.
 protocol DeviceScreenViewModel {
     var screenSize: CGSize { get }
     var statusBarPlacement: ScreenshotStatusBarPlacement { get }
-    var homeIndicatorWidth: CGFloat? { get }
+    var homeIndicator: HomeIndicatorViewModel { get }
     var safeAreaInsets: EdgeInsets { get }
     var horizontalSizeClass: UserInterfaceSizeClass { get }
     var verticalSizeClass: UserInterfaceSizeClass { get }
@@ -38,14 +44,29 @@ extension AppScreenshotDevice: DeviceScreenViewModel {
         }
     }
 
-    var homeIndicatorWidth: CGFloat? {
-        switch (model, orientation) {
-        case (.iPhoneDuoOuter, .portrait): 167
-        case (.iPhoneDuoOuter, .landscape): 174
-        case (.iPhoneDuoInner, .portrait): 239
-        case (.iPhoneDuoInner, .landscape): 245
-        default: nil
-        }
+    // Measured in iOS 27.3 simulators in native screen points.
+    var homeIndicator: HomeIndicatorViewModel {
+        let portrait = orientation == .portrait
+        let width: CGFloat =
+            switch model {
+            case .iPhoneDuoOuter: portrait ? 167 : 174
+            case .iPhoneDuoInner: portrait ? 239 : 245
+            case .iPhone18ProMax, .iPhone17ProMax, .iPhone16ProMax: portrait ? 157 : 246
+            case .iPhone16Plus: portrait ? 154 : 240
+            case .iPhoneAir: portrait ? 150 : 234
+            case .iPhone18Pro, .iPhone17Pro, .iPhone17, .iPhone16Pro: portrait ? 144 : 225
+            case .iPhone16: portrait ? 140 : 219
+            case .iPadPro11M5, .iPadAir11M4, .iPadA16, .iPadMiniA20Pro: portrait ? 273 : 315
+            case .iPadPro13M5, .iPadAir13M4: portrait ? 315 : 345
+            }
+        let isPad = model.category == .iPad
+        // `screenSize` differs from the native size on some models, so keep the indicator in proportion.
+        let nativeWidth = appldeBezelDefinition.imageSize.width / (isPad ? 2 : 3)
+        let scale = deviceViewSize.width / nativeWidth
+        return HomeIndicatorViewModel(
+            size: CGSize(width: width * scale, height: (isPad ? 5.5 : 5) * scale),
+            bottomPadding: (isPad ? 7.5 : 8) * scale
+        )
     }
 
     var screenSize: CGSize {

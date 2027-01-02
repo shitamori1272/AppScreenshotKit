@@ -96,11 +96,11 @@ struct ScreenContentView<Content: View>: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if homeIndicatorShown, let width = model.homeIndicatorWidth {
+            if homeIndicatorShown {
                 Capsule()
                     .fill((colorScheme == .dark ? Color.white : Color.black).opacity(0.6))
-                    .frame(width: width, height: 5)
-                    .padding(.bottom, 8)
+                    .frame(width: model.homeIndicator.size.width, height: model.homeIndicator.size.height)
+                    .padding(.bottom, model.homeIndicator.bottomPadding)
             }
         }
     }

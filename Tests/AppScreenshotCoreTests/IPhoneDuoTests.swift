@@ -101,8 +101,11 @@ struct IPhoneDuoTests {
         (.iPhoneDuoInner(pose: .partiallyOpen), 239),
         (.iPhoneDuoInner(orientation: .landscape, pose: .partiallyOpen), 245),
     ])
-    func homeIndicatorWidth(size: AppScreenshotSize, width: CGFloat) {
-        #expect(size.device.homeIndicatorWidth == width)
+    func homeIndicatorGeometry(size: AppScreenshotSize, width: CGFloat) {
+        let indicator = size.device.homeIndicator
+        #expect(abs(indicator.size.width - width) < 0.001)
+        #expect(abs(indicator.size.height - 5) < 0.001)
+        #expect(abs(indicator.bottomPadding - 8) < 0.001)
     }
 
     @MainActor
@@ -118,15 +121,6 @@ struct IPhoneDuoTests {
         #expect(both != shown)
         #expect(try pixels(view.homeIndicatorShown().statusBarShown(), on: device) == both)
         #expect(try pixels(view.statusBarShown(), on: device) != both)
-    }
-
-    @MainActor
-    @Test func homeIndicatorLeavesOtherDevicesUnchanged() throws {
-        let device = AppScreenshotSize.iPhone69Inch().device
-        let view = DeviceView { Color.white }
-        #expect(device.homeIndicatorWidth == nil)
-        let baseline = try pixels(view, on: device)
-        #expect(try pixels(view.homeIndicatorShown(), on: device) == baseline)
     }
 
     @MainActor
