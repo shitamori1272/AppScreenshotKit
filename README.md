@@ -23,7 +23,7 @@ Wrap your production views in `DeviceView` so screenshots stay in sync with your
 1. Add the package and products.
 
 ```swift
-.package(url: "https://github.com/shitamori1272/AppScreenshotKit.git", from: "0.3.0"),
+.package(url: "https://github.com/shitamori1272/AppScreenshotKit.git", from: "0.4.0"),
 ```
 
 ```swift
@@ -278,6 +278,7 @@ swift run AppScreenshotKitCLI download-bezel-image --output /path/to/custom/loca
 ```
 
 Before using Apple’s marketing resources, review the [App Store marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/#section-products).
+Apple licenses most of the frames solely for creating mock-ups of user interfaces. Review the license included in each download.
 
 ## Demo
 
