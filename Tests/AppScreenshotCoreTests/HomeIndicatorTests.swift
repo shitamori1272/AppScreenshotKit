@@ -74,9 +74,14 @@ struct HomeIndicatorTests {
     @Test(arguments: devices)
     func isHiddenByDefault(device: AppScreenshotDevice) throws {
         let view = DeviceView { Color.white }
-        let baseline = try render(view, on: device)
-        #expect(try bytes(render(view.homeIndicatorShown(), on: device)) != bytes(baseline))
-        #expect(try bytes(render(view.homeIndicatorShown().homeIndicatorShown(false), on: device)) == bytes(baseline))
+        // Without a frame, the view collapses to 10x10 points, too small to resolve the indicator.
+        let size = device.deviceViewSize
+        func pixels(_ view: DeviceView<Color>) throws -> Data {
+            try bytes(render(view.frame(width: size.width, height: size.height), on: device))
+        }
+        let baseline = try pixels(view)
+        #expect(try pixels(view.homeIndicatorShown()) != baseline)
+        #expect(try pixels(view.homeIndicatorShown().homeIndicatorShown(false)) == baseline)
     }
 
     /// Gray levels of the indicator's center over a gray background, measured in iOS 27.3 simulators.
