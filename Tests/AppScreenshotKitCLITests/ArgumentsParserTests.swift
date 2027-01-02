@@ -14,6 +14,7 @@ final class ArgumentsParserTests {
         // Verify
         #expect(command.subcommand == .downloadBezelImage)
         #expect(command.outputURL == nil)
+        #expect(command.bezelNames.isEmpty)
     }
 
     @Test func testParseValidCommandWithOutputOption() throws {
@@ -69,18 +70,29 @@ final class ArgumentsParserTests {
         }
     }
 
+    @Test func testParseMissingOnlyValue() throws {
+        // Prepare
+        let arguments = ["/path/to/app", "download-bezel-image", "--only"]
+
+        // Execute & Verify
+        #expect(throws: CLIError.self) {
+            _ = try ArgumentsParser.parse(arguments)
+        }
+    }
+
     @Test func testParseMultipleOptionsWithValues() throws {
         // Prepare
-        // Note: Currently, ArgumentsParser only supports "--output" option
-        // This test will be valuable when adding more options in the future
-        let arguments = ["/path/to/app", "download-bezel-image", "--output", "/path/to/output"]
+        let arguments = [
+            "/path/to/app", "download-bezel-image",
+            "--only", "iPhone-18", "--output", "/path/to/output", "--only", "iPad-Pro-(M5)",
+        ]
 
         // Execute
         let command = try ArgumentsParser.parse(arguments)
 
         // Verify
         #expect(command.subcommand == .downloadBezelImage)
-        #expect(command.outputURL != nil)
         #expect(command.outputURL?.path == "/path/to/output")
+        #expect(command.bezelNames == ["iPhone-18", "iPad-Pro-(M5)"])
     }
 }

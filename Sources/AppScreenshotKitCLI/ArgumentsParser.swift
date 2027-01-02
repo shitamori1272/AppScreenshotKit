@@ -22,6 +22,7 @@ enum ArgumentsParser {
         }
 
         var outputURL: URL? = nil
+        var bezelNames: [String] = []
 
         // Parse the remaining arguments
         var index = 1
@@ -46,13 +47,20 @@ enum ArgumentsParser {
                     let urlString = args[index + 1]
                     outputURL = URL(fileURLWithPath: urlString)
                     index += 2
+                case .only:
+                    guard index + 1 < args.count else {
+                        throw CLIError(message: "Missing value for option '\(optionName)'.")
+                    }
+
+                    bezelNames.append(args[index + 1])
+                    index += 2
                 }
             } else {
                 index += 1
             }
         }
 
-        return Command(subcommand: subcommand, outputURL: outputURL)
+        return Command(subcommand: subcommand, outputURL: outputURL, bezelNames: bezelNames)
     }
 }
 
@@ -62,9 +70,12 @@ enum Subcommand: String {
 
 enum Option: String {
     case outputURL = "output"
+    case only
 }
 
 struct Command {
     let subcommand: Subcommand
     let outputURL: URL?
+    /// The bezels to download, or empty for all of them.
+    let bezelNames: [String]
 }

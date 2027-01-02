@@ -25,8 +25,9 @@ struct AppScreenshotKitCLI {
             let outputDirectoryPath = command.outputURL
 
             let bezelImageDownloader = BezelImageDownloader(
-                dmgURLs: dmgURLs,
-                outputDirectoryURL: outputDirectoryPath
+                dmgURLs: try BezelImageDownloader.select(command.bezelNames, from: dmgURLs),
+                outputDirectoryURL: outputDirectoryPath,
+                requiresEveryDownload: !command.bezelNames.isEmpty
             )
 
             try await bezelImageDownloader.execute()
